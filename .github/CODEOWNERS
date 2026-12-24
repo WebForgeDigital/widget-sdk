@@ -1,0 +1,12 @@
+# WebForge Widget SDK
+# Initial maintainer: Kirill Bereznev
+# Replace with dedicated maintainer teams as the project grows.
+
+* @ktoznet
+
+/.github/ @ktoznet
+/src/security/ @ktoznet
+/src/transport/ @ktoznet
+/package.json @ktoznet
+/package-lock.json @ktoznet
+/SECURITY.md @ktoznet
