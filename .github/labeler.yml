@@ -1,0 +1,60 @@
+documentation:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'docs/**'
+          - '**/*.md'
+          - 'llms*.txt'
+
+'area: core':
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'src/**'
+
+'area: protocol':
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'src/**/protocol*'
+          - 'src/**/protocol/**'
+
+testing:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'tests/**'
+          - 'playwright*.ts'
+          - 'vitest*.ts'
+
+'area: examples':
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'examples/**'
+
+dependencies:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'package.json'
+          - 'package-lock.json'
+
+'area: build':
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'tsconfig*.json'
+          - 'tsup.config.ts'
+
+ci:
+  - changed-files:
+      - any-glob-to-any-file:
+          - '.github/workflows/**'
+
+'area: governance':
+  - changed-files:
+      - any-glob-to-any-file:
+          - '.github/**'
+          - 'CONTRIBUTING.md'
+          - 'CODE_OF_CONDUCT.md'
+          - 'SECURITY.md'
+
+'area: release':
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'CHANGELOG.md'
+          - '.github/workflows/release*.yml'
