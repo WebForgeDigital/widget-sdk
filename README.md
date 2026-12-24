@@ -408,6 +408,22 @@ Regenerate them after documentation changes using `npm run docs:llms`.
 - [Changelog](CHANGELOG.md)
 - [Software citation](CITATION.cff)
 
+## Creator & Maintainer
+
+<img src="https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/assets/kirill-bereznev.jpg" alt="Kirill Bereznev, Founder of WebForge Digital" width="120" align="left" />
+
+**Kirill Bereznev**
+
+Founder & Software Engineer at WebForge Digital.
+
+Creator of WebForge Widget SDK. Building open-source developer
+infrastructure, self-hosted web technologies and digital business solutions.
+
+[Official website](https://webforge.am) ·
+[GitHub Organization](https://github.com/WebForgeDigital)
+
+<br clear="all" />
+
 ## License
 
 MIT License.
