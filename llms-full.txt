@@ -1,0 +1,2926 @@
+# WebForge Widget SDK
+
+> Open-source, framework-agnostic TypeScript SDK for embedding and managing self-hosted cross-origin iframe widgets with zero runtime dependencies.
+
+- Version: 0.1.0
+- npm package identifier: @webforge-digital/widget-sdk
+- Creator: Kirill Bereznev
+- Organization: WebForge Digital
+- Official website: https://webforge.am
+- Source repository: https://github.com/WebForgeDigital/widget-sdk
+- License: MIT
+
+WebForge Widget SDK provides a host-side widget controller and a widget-side communication bridge.
+
+Core capabilities include lifecycle management, validated cross-origin messaging, configuration updates, automatic iframe resizing, independent widget instances, theme synchronization, locale synchronization and structured errors.
+
+The SDK requires a compatible widget application on a separate trusted origin. It does not embed arbitrary websites without integration.
+
+It is developer infrastructure, not a hosted widget marketplace, visual widget builder, authentication service or payment platform.
+
+Refer to the documentation for current installation instructions, release status, browser compatibility and security limitations.
+
+
+This file is generated from the repository documentation.
+
+The individual source documents remain authoritative.
+
+
+---
+
+
+## Source document: README.md
+
+Source: https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/README.md
+
+
+# WebForge Widget SDK
+
+Lightweight, open-source TypeScript SDK for embedding and managing self-hosted cross-origin iframe widgets.
+
+Created by **Kirill Bereznev**, founder of [WebForge Digital](https://webforge.am).
+
+[![CI](https://github.com/WebForgeDigital/widget-sdk/actions/workflows/ci.yml/badge.svg)](https://github.com/WebForgeDigital/widget-sdk/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)](package.json)
+[![TypeScript](https://img.shields.io/badge/TypeScript-supported-blue.svg)](https://www.typescriptlang.org/)
+[![Runtime dependencies](https://img.shields.io/badge/runtime_dependencies-0-brightgreen.svg)](package.json)
+
+## Overview
+
+WebForge Widget SDK is a framework-agnostic JavaScript and TypeScript library for integrating independently hosted web applications into other websites using cross-origin iframes.
+
+It provides a host-side controller and a widget-side communication bridge for managing lifecycle, configuration, events, automatic resizing, themes, and localization.
+
+The SDK does not require a proprietary cloud platform, mandatory CDN, or particular frontend framework.
+
+## Features
+
+- Zero runtime dependencies.
+- TypeScript definitions.
+- ESM and CommonJS distributions.
+- Cross-origin iframe integration.
+- Explicit widget lifecycle management.
+- Multiple independent widget instances.
+- Validated postMessage communication.
+- Origin, source, widget ID, and session validation.
+- Automatic iframe resizing.
+- Dynamic configuration updates.
+- Light, dark, and system theme synchronization.
+- Locale and text direction synchronization.
+- Structured errors and custom widget events.
+- Self-hosted deployment.
+- SSR-safe package imports.
+
+## Use cases
+
+The SDK can be used to integrate:
+
+- Business calculators.
+- Contact widgets.
+- Lead generation widgets.
+- Digital restaurant menus.
+- Product catalogs.
+- Booking interfaces.
+- Customer support interfaces.
+- Interactive forms.
+- Embedded dashboards.
+- Independently deployed micro-frontends.
+
+These are potential integration use cases, not built-in products.
+
+## Installation
+
+The intended npm package name is `@webforge-digital/widget-sdk`.
+
+Once the package is published:
+
+```sh
+npm install @webforge-digital/widget-sdk
+```
+
+To build from source after the source code is published:
+
+```sh
+git clone https://github.com/WebForgeDigital/widget-sdk.git
+cd widget-sdk
+npm ci
+npm run build
+```
+
+## Quick start
+
+A complete integration requires two applications running on separate origins.
+
+For example:
+
+- Host website: `https://example.com`
+- Widget application: `https://widgets.example.com`
+
+Replace these illustrative origins with your actual deployment URLs.
+
+### Host website
+
+Create a container:
+
+```html
+<div id="widget-container"></div>
+```
+
+Create and mount a widget:
+
+```ts
+import { createWidget } from '@webforge-digital/widget-sdk';
+
+const widget = createWidget({
+  id: 'example-widget',
+  url: 'https://widgets.example.com/counter/',
+  container: '#widget-container',
+  config: {
+    theme: 'auto',
+    locale: 'en',
+    message: 'Hello from WebForge',
+  },
+  autoResize: true,
+  minHeight: 120,
+  maxHeight: 1600,
+});
+
+widget.on('message', ({ name, data }) => {
+  console.log(name, data);
+});
+
+widget.on('error', (error) => {
+  console.error(error.code, error.message);
+});
+
+await widget.mount();
+```
+
+Update the configuration:
+
+```ts
+widget.update({
+  theme: 'dark',
+  locale: 'hy-AM',
+});
+```
+
+Destroy the widget when it is no longer needed:
+
+```ts
+widget.destroy();
+```
+
+### Widget application
+
+Create the widget interface:
+
+```html
+<main id="widget-root">
+  <p id="message"></p>
+  <button id="increment">Increment</button>
+</main>
+```
+
+Initialize the widget bridge:
+
+```ts
+import { createWidgetBridge } from '@webforge-digital/widget-sdk';
+
+const root = document.getElementById('widget-root')!;
+const message = document.getElementById('message')!;
+const increment = document.getElementById('increment')!;
+
+let count = 0;
+
+const bridge = createWidgetBridge({
+  parentOrigin: 'https://example.com',
+  resizeElement: root,
+  syncEnvironment: true,
+
+  onInit(config) {
+    message.textContent = String(config.message ?? '');
+  },
+
+  onUpdate(config) {
+    message.textContent = String(config.message ?? '');
+  },
+});
+
+increment.addEventListener('click', () => {
+  if (!bridge.isReady) return;
+
+  count += 1;
+
+  bridge.emit('counter.changed', { count });
+});
+
+bridge.start();
+```
+
+Bundle the host and widget scripts for browser execution using your preferred build tool.
+
+Start the widget bridge before the iframe load handshake. Custom events can only be sent after the bridge becomes ready.
+
+## Architecture
+
+```text
+Host website
+    |
+    | createWidget()
+    |
+    | INIT / UPDATE / DESTROY
+    v
+Cross-origin iframe
+    |
+    | createWidgetBridge()
+    |
+    | READY / RESIZE / EVENT / ERROR
+    v
+Host controller
+```
+
+The host controls iframe creation and removal.
+
+The widget application owns its internal interface and business logic.
+
+See the [architecture overview](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/architecture/overview.md).
+
+## Host API
+
+| Method                | Description                                |
+| --------------------- | ------------------------------------------ |
+| createWidget(options) | Create a widget controller                 |
+| mount()               | Mount the iframe and await the handshake   |
+| update(config)        | Send a shallow configuration update        |
+| destroy()             | Destroy the instance and release resources |
+| on(event, listener)   | Subscribe to an event                      |
+| once(event, listener) | Subscribe to an event once                 |
+| off(event, listener)  | Remove an event listener                   |
+
+## Widget Bridge API
+
+| Method                               | Description                    |
+| ------------------------------------ | ------------------------------ |
+| createWidgetBridge(options)          | Create the widget-side bridge  |
+| start()                              | Listen for host initialization |
+| resize(width, height)                | Send widget dimensions         |
+| emit(name, data)                     | Send a custom event            |
+| reportError(code, message, severity) | Report a widget error          |
+| destroy()                            | Release bridge resources       |
+
+Configuration updates are asynchronous messages, not acknowledged remote procedure calls.
+
+## Lifecycle
+
+```text
+idle -> mounting -> ready
+           |          |
+           v          v
+         error      error
+           |          |
+           v          v
+         destroyed
+```
+
+Instances can also be destroyed before mounting, during mounting, or while ready.
+
+Destroyed instances cannot be mounted again. Create a new instance when remounting or recovering from a fatal error.
+
+## Events
+
+| Event       | Payload                    |
+| ----------- | -------------------------- |
+| ready       | undefined                  |
+| resize      | width and height           |
+| message     | name and JSON data         |
+| error       | WidgetError                |
+| stateChange | previous and current state |
+| destroy     | undefined                  |
+
+## Examples
+
+The repository contains three integration demonstrations.
+
+| Example                | Purpose                                             |
+| ---------------------- | --------------------------------------------------- |
+| Vanilla JavaScript     | Lifecycle, events, configuration, and resizing      |
+| Business Calculator    | Interactive business logic and localized formatting |
+| Multi-Widget Dashboard | Independent instances and shared host controls      |
+
+Run the examples locally:
+
+```sh
+npm ci
+npm run build
+npm run examples
+```
+
+Open:
+
+- [Vanilla JavaScript](http://127.0.0.1:4300/vanilla/)
+- [Business Calculator](http://127.0.0.1:4300/business-calculator/)
+- [Multi-Widget Dashboard](http://127.0.0.1:4300/multi-widget/)
+
+The local widget origin is `http://127.0.0.1:4301`.
+
+The example server is intended for development, not production hosting.
+
+## Security
+
+The SDK requires separate host and widget origins.
+
+It validates message origins, window sources, protocol envelopes, widget identifiers, session identifiers, and payload limits.
+
+Production deployments should:
+
+- Use HTTPS.
+- Host widgets on a trusted, dedicated origin.
+- Restrict iframe destinations using Content Security Policy.
+- Restrict permitted parent websites using frame-ancestors.
+- Prevent widget navigation to the host origin.
+- Validate application-specific configuration and user input.
+- Implement authentication and authorization on the backend.
+
+The SDK is not an authentication system or a complete security sandbox.
+
+Do not use it to execute arbitrary untrusted applications.
+
+## Browser compatibility
+
+The local regression suite has passed on:
+
+- Chromium.
+- WebKit.
+- Mobile Chrome emulation.
+- Mobile Safari emulation.
+
+Firefox validation is pending a successful Linux CI run.
+
+An intermittent WebKit integration test failure was observed during development. Subsequent regression runs passed, but its root cause has not been established.
+
+Mobile emulation is not equivalent to physical device testing.
+
+## Development
+
+```sh
+npm ci
+npm run typecheck
+npm run test
+npm run build
+npx playwright install
+npm run test:browser
+npm run test:examples
+npm run format:check
+```
+
+## Project status
+
+Version 0.1.0 is the initial release candidate.
+
+The public API may evolve during the 0.x release series.
+
+The SDK currently focuses on cross-origin iframe integration.
+
+It does not include a visual widget builder, hosted marketplace, billing system, backend authentication, or framework-specific adapters.
+
+## About WebForge Digital
+
+[WebForge Digital](https://webforge.am) develops websites, web applications, business automation solutions, and digital tools for businesses.
+
+WebForge Widget SDK is part of the WebForge open-source initiative, created to provide reusable developer infrastructure.
+
+## Creator
+
+**Kirill Bereznev**
+
+Founder of WebForge Digital and creator of WebForge Widget SDK.
+
+- Company website: https://webforge.am
+- GitHub organization: https://github.com/WebForgeDigital
+- Source repository: https://github.com/WebForgeDigital/widget-sdk
+- Issues: https://github.com/WebForgeDigital/widget-sdk/issues
+- npm package identifier: `@webforge-digital/widget-sdk`
+
+## Documentation
+
+- [Documentation index](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/README.md)
+- [Getting started](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/getting-started.md)
+- [Installation](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/installation.md)
+- [Quick start](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/quick-start.md)
+- [API reference](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/api-reference.md)
+- [Configuration](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/configuration.md)
+- [Widget bridge](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/widget-bridge.md)
+- [Events](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/events.md)
+- [Lifecycle](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/lifecycle.md)
+- [Automatic resizing](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/auto-resize.md)
+- [Theme and localization](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/theme-and-localization.md)
+- [Error handling](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/error-handling.md)
+- [Self-hosting](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/self-hosting.md)
+- [Security](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/security.md)
+- [Browser compatibility](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/browser-compatibility.md)
+- [Troubleshooting](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/troubleshooting.md)
+- [FAQ](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/faq.md)
+
+## Machine-readable documentation
+
+WebForge Widget SDK provides consolidated documentation for
+AI assistants, automated research tools and developer integrations.
+
+- [llms.txt](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/llms.txt): Structured documentation index.
+- [llms-full.txt](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/llms-full.txt): Complete technical documentation.
+
+These files are generated from the repository documentation.
+
+Regenerate them after documentation changes using `npm run docs:llms`.
+
+## Community and maintenance
+
+- [Contributing](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/CONTRIBUTING.md)
+- [Code of conduct](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/CODE_OF_CONDUCT.md)
+- [Security policy](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/SECURITY.md)
+- [Support](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/SUPPORT.md)
+- [Changelog](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/CHANGELOG.md)
+- [Software citation](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/CITATION.cff)
+
+## License
+
+MIT License.
+
+Copyright (c) 2026 WebForge Digital.
+
+See [LICENSE](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/LICENSE) for details.
+
+
+---
+
+
+## Source document: docs/README.md
+
+Source: https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/README.md
+
+
+# WebForge Widget SDK Documentation
+
+Technical documentation for WebForge Widget SDK v0.1.0.
+
+## Getting started
+
+- [Getting started](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/getting-started.md)
+- [Installation](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/installation.md)
+- [Quick start](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/quick-start.md)
+
+## API
+
+- [API reference](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/api-reference.md)
+- [Configuration](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/configuration.md)
+- [Widget bridge](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/widget-bridge.md)
+- [Events](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/events.md)
+- [Lifecycle](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/lifecycle.md)
+- [Error handling](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/error-handling.md)
+
+## Integration
+
+- [Automatic resizing](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/auto-resize.md)
+- [Theme and localization](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/theme-and-localization.md)
+- [Self-hosting](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/self-hosting.md)
+- [Security model](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/security.md)
+
+## Reference
+
+- [Browser compatibility](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/browser-compatibility.md)
+- [Troubleshooting](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/troubleshooting.md)
+- [Frequently asked questions](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/faq.md)
+- [Architecture overview](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/architecture/overview.md)
+
+## Examples
+
+- [Example applications](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/examples/README.md)
+- [Business calculator architecture](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/examples/business-calculator.md)
+
+## Project
+
+- [Main README](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/README.md)
+- [MIT License](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/LICENSE)
+- [Citation metadata](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/CITATION.cff)
+
+---
+
+WebForge Widget SDK v0.1.0
+
+Created by Kirill Bereznev, founder of
+[WebForge Digital](https://webforge.am).
+
+[Source repository](https://github.com/WebForgeDigital/widget-sdk)
+| [Documentation index](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/README.md)
+| [MIT License](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/LICENSE)
+
+
+---
+
+
+## Source document: docs/getting-started.md
+
+Source: https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/getting-started.md
+
+
+# Getting Started with WebForge Widget SDK
+
+WebForge Widget SDK is an open-source TypeScript library for embedding
+self-hosted cross-origin iframe widgets.
+
+## Requirements
+
+- A modern browser.
+- A host website.
+- A widget application running on a separate origin.
+- HTTPS in production.
+- A JavaScript or TypeScript build environment.
+
+## Integration steps
+
+1. Install or build the SDK.
+2. Create the widget application.
+3. Initialize its widget bridge.
+4. Deploy the widget to a dedicated origin.
+5. Create a container on the host website.
+6. Create a widget controller.
+7. Subscribe to events.
+8. Mount the widget.
+9. Update its configuration when necessary.
+10. Destroy the instance when it is no longer needed.
+
+## Start with a working example
+
+Clone the repository after the implementation is published:
+
+```sh
+git clone https://github.com/WebForgeDigital/widget-sdk.git
+cd widget-sdk
+npm ci
+npm run build
+npm run examples
+```
+
+Open http://127.0.0.1:4300/vanilla/.
+
+The example server runs the host and widget applications on separate
+local origins.
+
+## Next steps
+
+- [Installation](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/installation.md)
+- [Quick start](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/quick-start.md)
+- [API reference](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/api-reference.md)
+- [Self-hosting](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/self-hosting.md)
+
+---
+
+WebForge Widget SDK v0.1.0
+
+Created by Kirill Bereznev, founder of
+[WebForge Digital](https://webforge.am).
+
+[Source repository](https://github.com/WebForgeDigital/widget-sdk)
+| [Documentation index](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/README.md)
+| [MIT License](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/LICENSE)
+
+
+---
+
+
+## Source document: docs/installation.md
+
+Source: https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/installation.md
+
+
+# Installation
+
+## npm
+
+Package identifier: `@webforge-digital/widget-sdk`.
+
+After public npm publication:
+
+```sh
+npm install @webforge-digital/widget-sdk
+```
+
+The SDK has no runtime package dependencies.
+
+## ESM
+
+```ts
+import {
+  createWidget,
+  createWidgetBridge,
+  WidgetError,
+  VERSION,
+} from '@webforge-digital/widget-sdk';
+```
+
+## CommonJS
+
+```js
+const {
+  createWidget,
+  createWidgetBridge,
+  WidgetError,
+  VERSION,
+} = require('@webforge-digital/widget-sdk');
+```
+
+CommonJS consumers must still execute DOM-dependent operations in a
+browser environment.
+
+## TypeScript
+
+Type declarations are included in the distribution.
+
+```ts
+import type {
+  WidgetOptions,
+  WidgetInstance,
+  WidgetConfig,
+  WidgetEventMap,
+} from '@webforge-digital/widget-sdk';
+```
+
+## Distribution files
+
+| File             | Purpose                    |
+| ---------------- | -------------------------- |
+| dist/index.js    | ESM distribution           |
+| dist/index.cjs   | CommonJS distribution      |
+| dist/index.d.ts  | ESM type declarations      |
+| dist/index.d.cts | CommonJS type declarations |
+
+Source maps are included.
+
+## Build from source
+
+```sh
+npm ci
+npm run build
+```
+
+## Browser execution
+
+Use a compatible bundler or serve the compiled ESM distribution
+through your own web infrastructure.
+
+A bare npm package import does not resolve directly in an ordinary
+browser without bundling or an appropriate import map.
+
+## Server-side rendering
+
+Package imports are SSR-safe.
+
+Mount widgets only after the host DOM is available.
+Create widget bridges only inside the browser iframe.
+
+See the [quick start](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/quick-start.md).
+
+---
+
+WebForge Widget SDK v0.1.0
+
+Created by Kirill Bereznev, founder of
+[WebForge Digital](https://webforge.am).
+
+[Source repository](https://github.com/WebForgeDigital/widget-sdk)
+| [Documentation index](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/README.md)
+| [MIT License](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/LICENSE)
+
+
+---
+
+
+## Source document: docs/quick-start.md
+
+Source: https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/quick-start.md
+
+
+# Quick Start
+
+This example uses two illustrative origins:
+
+- Host: https://example.com
+- Widget: https://widgets.example.com
+
+Replace them with your actual deployment origins.
+
+## Host application
+
+Add a container:
+
+```html
+<div id="widget-container"></div>
+```
+
+Bundle and execute the following TypeScript in the host browser:
+
+```ts
+import { createWidget } from '@webforge-digital/widget-sdk';
+
+const widget = createWidget({
+  id: 'hello-widget',
+  url: 'https://widgets.example.com/hello/',
+  container: '#widget-container',
+  config: {
+    message: 'Hello world',
+    theme: 'auto',
+    locale: 'en',
+  },
+});
+
+widget.on('message', ({ name, data }) => {
+  console.log(name, data);
+});
+
+widget.on('error', (error) => {
+  console.error(error.code, error.message);
+});
+
+await widget.mount();
+```
+
+## Widget application
+
+```html
+<main id="widget-root">
+  <p id="message"></p>
+  <button id="action">Send event</button>
+</main>
+```
+
+Bundle and execute this script before the iframe load handshake:
+
+```ts
+import { createWidgetBridge } from '@webforge-digital/widget-sdk';
+
+const root = document.getElementById('widget-root')!;
+const message = document.getElementById('message')!;
+const action = document.getElementById('action')!;
+
+const bridge = createWidgetBridge({
+  parentOrigin: 'https://example.com',
+  resizeElement: root,
+  syncEnvironment: true,
+
+  onInit(config) {
+    message.textContent = String(config.message ?? '');
+  },
+
+  onUpdate(config) {
+    message.textContent = String(config.message ?? '');
+  },
+});
+
+action.addEventListener('click', () => {
+  if (bridge.isReady) {
+    bridge.emit('action.clicked', { success: true });
+  }
+});
+
+bridge.start();
+```
+
+## Update configuration
+
+After mounting:
+
+```ts
+widget.update({
+  message: 'Updated message',
+  theme: 'dark',
+});
+```
+
+## Cleanup
+
+```ts
+widget.destroy();
+```
+
+A destroyed instance cannot be reused.
+
+## Production requirements
+
+Configure trusted origins and framing policies before deploying.
+
+See [security](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/security.md) and [self-hosting](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/self-hosting.md).
+
+---
+
+WebForge Widget SDK v0.1.0
+
+Created by Kirill Bereznev, founder of
+[WebForge Digital](https://webforge.am).
+
+[Source repository](https://github.com/WebForgeDigital/widget-sdk)
+| [Documentation index](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/README.md)
+| [MIT License](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/LICENSE)
+
+
+---
+
+
+## Source document: docs/api-reference.md
+
+Source: https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/api-reference.md
+
+
+# API Reference
+
+Public API for WebForge Widget SDK v0.1.0.
+
+## Runtime exports
+
+| Export             | Description                |
+| ------------------ | -------------------------- |
+| VERSION            | SDK version string         |
+| createWidget       | Host-side widget factory   |
+| createWidgetBridge | Widget-side bridge factory |
+| WidgetBridge       | Widget-side bridge class   |
+| WidgetError        | Structured error class     |
+
+## createWidget
+
+```ts
+createWidget(options: WidgetOptions): WidgetInstance
+```
+
+Creates a host-side controller without immediately mounting an iframe.
+
+See [configuration](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/configuration.md).
+
+## WidgetInstance
+
+```ts
+interface WidgetInstance {
+  readonly id: string;
+  readonly state: WidgetState;
+
+  mount(): Promise<void>;
+  update(config: Partial<WidgetConfig>): void;
+  destroy(): void;
+
+  on<K extends WidgetEventName>(event: K, listener: WidgetEventListener<K>): () => void;
+
+  off<K extends WidgetEventName>(event: K, listener: WidgetEventListener<K>): void;
+
+  once<K extends WidgetEventName>(event: K, listener: WidgetEventListener<K>): () => void;
+}
+```
+
+### mount()
+
+Creates the iframe, initializes communication and waits for READY.
+
+The returned promise rejects if mounting fails.
+
+### update(config)
+
+Sends a shallow configuration patch.
+
+Requires a ready instance.
+
+This method does not return an acknowledgment from the widget.
+
+### destroy()
+
+Destroys the instance and releases its managed resources.
+
+Repeated destruction is safe.
+
+### on(event, listener)
+
+Registers a listener and returns an unsubscribe function.
+
+### off(event, listener)
+
+Removes a registered listener.
+
+### once(event, listener)
+
+Registers a listener for one event occurrence.
+
+Use its returned unsubscribe function to cancel the subscription.
+
+## createWidgetBridge
+
+```ts
+createWidgetBridge(options: WidgetBridgeOptions): WidgetBridge
+```
+
+Creates the widget-side communication bridge.
+
+See [widget bridge](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/widget-bridge.md).
+
+## WidgetBridge
+
+| Member                                | Type or return value |
+| ------------------------------------- | -------------------- |
+| state                                 | BridgeState          |
+| isReady                               | boolean              |
+| config                                | BridgeConfig         |
+| start()                               | void                 |
+| resize(width, height)                 | void                 |
+| emit(name, data)                      | void                 |
+| reportError(code, message, severity?) | void                 |
+| destroy()                             | void                 |
+
+The config getter returns a cloned configuration snapshot.
+
+## Public types
+
+- WidgetState
+- WidgetTheme
+- JsonValue
+- WidgetConfig
+- WidgetDimensions
+- WidgetOptions
+- WidgetInstance
+- WidgetEventMap
+- WidgetEventName
+- WidgetEventListener
+- WidgetErrorCode
+- WidgetErrorSource
+- WidgetErrorSeverity
+- WidgetErrorOptions
+- WidgetBridgeOptions
+- BridgeState
+- BridgeConfig
+- WidgetEnvironment
+- ResolvedTheme
+- TextDirection
+
+Internal controllers and protocol implementation details are not
+part of the stable public API.
+
+## Related documentation
+
+- [Events](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/events.md)
+- [Lifecycle](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/lifecycle.md)
+- [Error handling](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/error-handling.md)
+
+---
+
+WebForge Widget SDK v0.1.0
+
+Created by Kirill Bereznev, founder of
+[WebForge Digital](https://webforge.am).
+
+[Source repository](https://github.com/WebForgeDigital/widget-sdk)
+| [Documentation index](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/README.md)
+| [MIT License](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/LICENSE)
+
+
+---
+
+
+## Source document: docs/configuration.md
+
+Source: https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/configuration.md
+
+
+# Widget Configuration
+
+## WidgetOptions
+
+```ts
+interface WidgetOptions {
+  id: string;
+  url: string;
+  container: string | HTMLElement;
+  config?: WidgetConfig;
+  timeout?: number;
+  autoResize?: boolean;
+  minHeight?: number;
+  maxHeight?: number;
+  title?: string;
+}
+```
+
+## Options
+
+| Option     | Required | Default         |
+| ---------- | -------- | --------------- |
+| id         | Yes      | None            |
+| url        | Yes      | None            |
+| container  | Yes      | None            |
+| config     | No       | Empty object    |
+| timeout    | No       | 10000 ms        |
+| autoResize | No       | true            |
+| minHeight  | No       | 100 px          |
+| maxHeight  | No       | 10000 px        |
+| title      | No       | Embedded widget |
+
+## Validation
+
+- IDs must be non-empty and no longer than 128 characters.
+- IDs must be unique among active instances in the same SDK registry.
+- URLs must be absolute.
+- HTTPS is required except for supported local HTTP origins.
+- Host and widget origins must differ.
+- The container must resolve to a connected HTML element.
+- Timeout must be an integer from 1 to 120000 milliseconds.
+- Height limits must be finite numbers between 0 and 10000.
+- Minimum height cannot exceed maximum height.
+
+## Configuration values
+
+```ts
+interface WidgetConfig {
+  theme?: 'light' | 'dark' | 'auto';
+  locale?: string;
+  [key: string]: JsonValue | undefined;
+}
+```
+
+Use JSON-compatible values at runtime.
+
+Functions, undefined values, cyclic references, DOM objects,
+non-finite numbers and other unsupported values must not be sent.
+
+The SDK enforces structural and serialized payload limits.
+
+## Updating configuration
+
+```ts
+widget.update({
+  theme: 'light',
+  locale: 'ru',
+});
+```
+
+Updates use shallow merging.
+
+Nested objects are replaced rather than recursively merged.
+
+## Reserved fields
+
+- theme
+- locale
+
+These fields are used for environment synchronization.
+
+Other fields belong to the widget application's own configuration
+contract.
+
+The SDK does not validate application-specific business rules.
+
+---
+
+WebForge Widget SDK v0.1.0
+
+Created by Kirill Bereznev, founder of
+[WebForge Digital](https://webforge.am).
+
+[Source repository](https://github.com/WebForgeDigital/widget-sdk)
+| [Documentation index](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/README.md)
+| [MIT License](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/LICENSE)
+
+
+---
+
+
+## Source document: docs/widget-bridge.md
+
+Source: https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/widget-bridge.md
+
+
+# Widget Bridge
+
+The widget bridge runs inside the embedded iframe.
+
+It receives initialization and configuration messages from the host
+and sends readiness, dimensions, events and errors.
+
+## Options
+
+```ts
+interface WidgetBridgeOptions {
+  parentOrigin: string;
+  syncEnvironment?: boolean;
+  resizeElement?: HTMLElement;
+  onEnvironmentChange?: (environment: WidgetEnvironment) => void;
+  onInit?: (config: BridgeConfig) => void;
+  onUpdate?: (config: BridgeConfig) => void;
+  onDestroy?: () => void;
+}
+```
+
+## parentOrigin
+
+An exact trusted origin, including the scheme and any non-default port.
+
+Valid example:
+
+`https://example.com`
+
+Do not use wildcards, paths or an origin copied from an untrusted
+message.
+
+## start()
+
+Starts listening for host initialization.
+
+Call it before the iframe load handshake.
+
+## onInit
+
+Receives the initial configuration.
+
+Initialization callbacks are synchronous.
+
+The bridge is not yet ready inside onInit. Do not emit events,
+send dimensions or report errors through the public messaging
+methods from this callback.
+
+Throwing during initialization causes a fatal initialization failure.
+
+## onUpdate
+
+Receives the complete merged configuration, not just the patch.
+
+Validate application-specific values before modifying application state.
+
+If the callback throws, the bridge reports a recoverable UPDATE_FAILED
+error. Its internal merged configuration is not automatically rolled back.
+
+## onDestroy
+
+Use this callback for application-specific cleanup.
+
+Host removal of the iframe may occur before the destroy message
+is processed, so delivery of this callback is not guaranteed.
+
+## Custom events
+
+```ts
+if (bridge.isReady) {
+  bridge.emit('form.submitted', {
+    success: true,
+  });
+}
+```
+
+## Manual resizing
+
+```ts
+bridge.resize(400, 320);
+```
+
+Requires a ready bridge.
+
+## Reporting errors
+
+```ts
+bridge.reportError('INVALID_INPUT', 'Please check the input values.', 'recoverable');
+```
+
+Fatal errors terminate the bridge after successful error transmission.
+
+## Bridge states
+
+- idle
+- waiting
+- ready
+- destroyed
+
+A destroyed bridge cannot be restarted.
+
+---
+
+WebForge Widget SDK v0.1.0
+
+Created by Kirill Bereznev, founder of
+[WebForge Digital](https://webforge.am).
+
+[Source repository](https://github.com/WebForgeDigital/widget-sdk)
+| [Documentation index](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/README.md)
+| [MIT License](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/LICENSE)
+
+
+---
+
+
+## Source document: docs/events.md
+
+Source: https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/events.md
+
+
+# Widget Events
+
+## Event map
+
+| Event       | Payload                    |
+| ----------- | -------------------------- |
+| ready       | undefined                  |
+| resize      | WidgetDimensions           |
+| message     | name and JSON data         |
+| error       | WidgetError                |
+| stateChange | previous and current state |
+| destroy     | undefined                  |
+
+## Subscribing
+
+```ts
+const unsubscribe = widget.on('message', ({ name, data }) => {
+  console.log(name, data);
+});
+```
+
+## Unsubscribing
+
+```ts
+unsubscribe();
+```
+
+## One-time subscriptions
+
+```ts
+const cancel = widget.once('ready', () => {
+  console.log('Widget is ready');
+});
+```
+
+Call cancel() to remove the pending subscription.
+
+## Resize events
+
+```ts
+widget.on('resize', ({ width, height }) => {
+  console.log(width, height);
+});
+```
+
+## State changes
+
+```ts
+widget.on('stateChange', ({ previous, current }) => {
+  console.log(previous, current);
+});
+```
+
+## Custom event names
+
+Choose descriptive application-specific names:
+
+- counter.changed
+- calculator.changed
+- calculator.reset
+- form.submitted
+- booking.completed
+
+The SDK transports events but does not implement the business
+operations represented by their names.
+
+## Listener behavior
+
+Synchronous listener exceptions are isolated by the host event emitter.
+
+Handle asynchronous listener failures within your own application.
+
+Subscribe before mounting if you need to observe the initial lifecycle.
+
+---
+
+WebForge Widget SDK v0.1.0
+
+Created by Kirill Bereznev, founder of
+[WebForge Digital](https://webforge.am).
+
+[Source repository](https://github.com/WebForgeDigital/widget-sdk)
+| [Documentation index](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/README.md)
+| [MIT License](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/LICENSE)
+
+
+---
+
+
+## Source document: docs/lifecycle.md
+
+Source: https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/lifecycle.md
+
+
+# Widget Lifecycle
+
+## Host states
+
+| State     | Meaning                    |
+| --------- | -------------------------- |
+| idle      | Created but not mounted    |
+| mounting  | Waiting for initialization |
+| ready     | Handshake completed        |
+| error     | Fatal failure              |
+| destroyed | Permanently terminated     |
+
+## Allowed transitions
+
+- idle to mounting or destroyed.
+- mounting to ready, error or destroyed.
+- ready to error or destroyed.
+- error to destroyed.
+- destroyed has no outgoing transitions.
+
+## Mounting
+
+```ts
+try {
+  await widget.mount();
+} catch (error) {
+  console.error(error);
+}
+```
+
+## Updating
+
+Only update a ready instance.
+
+```ts
+if (widget.state === 'ready') {
+  widget.update({ theme: 'dark' });
+}
+```
+
+## Destroying
+
+```ts
+widget.destroy();
+```
+
+The host removes its managed iframe and communication resources.
+
+Application-specific resources outside the SDK remain the
+integrator's responsibility.
+
+## Remounting
+
+Create a new instance after destruction.
+
+```ts
+widget.destroy();
+
+const next = createWidget(options);
+await next.mount();
+```
+
+## Multiple instances
+
+Use a unique ID for each active widget.
+
+Instances maintain independent communication sessions,
+configuration and event subscriptions.
+
+## Fatal recovery
+
+Destroy the failed instance and create a replacement.
+
+The SDK does not automatically retry mounting.
+
+---
+
+WebForge Widget SDK v0.1.0
+
+Created by Kirill Bereznev, founder of
+[WebForge Digital](https://webforge.am).
+
+[Source repository](https://github.com/WebForgeDigital/widget-sdk)
+| [Documentation index](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/README.md)
+| [MIT License](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/LICENSE)
+
+
+---
+
+
+## Source document: docs/error-handling.md
+
+Source: https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/error-handling.md
+
+
+# Error Handling
+
+WebForge Widget SDK provides structured errors through WidgetError.
+
+## Error properties
+
+| Property   | Description                         |
+| ---------- | ----------------------------------- |
+| name       | WidgetError                         |
+| message    | Human-readable description          |
+| code       | SDK error code                      |
+| source     | Error source                        |
+| severity   | recoverable or fatal                |
+| remoteCode | Optional widget-specific error code |
+| fatal      | Whether severity is fatal           |
+
+## Error codes
+
+| Code               | Meaning                                    |
+| ------------------ | ------------------------------------------ |
+| INVALID_OPTIONS    | Invalid configuration or options           |
+| INVALID_URL        | Invalid or unsupported URL                 |
+| INVALID_CONTAINER  | Invalid container or resize element        |
+| DUPLICATE_INSTANCE | Duplicate active widget ID                 |
+| INVALID_STATE      | Operation not allowed in the current state |
+| LOAD_FAILED        | Iframe loading failure                     |
+| HANDSHAKE_TIMEOUT  | Initialization did not complete in time    |
+| PROTOCOL_ERROR     | Invalid protocol operation or remote error |
+| SECURITY_VIOLATION | Security constraint violation              |
+| DESTROYED          | Instance or bridge has been destroyed      |
+
+## Error sources
+
+- host
+- widget
+- transport
+- security
+- lifecycle
+
+## Subscribe to errors
+
+```ts
+widget.on('error', (error) => {
+  console.error(error.code, error.message);
+
+  if (error.fatal) {
+    widget.destroy();
+  }
+});
+```
+
+## Handle synchronous and asynchronous failures
+
+```ts
+try {
+  const widget = createWidget(options);
+  await widget.mount();
+} catch (error) {
+  console.error(error);
+}
+```
+
+## Remote errors
+
+Widget-reported errors are represented on the host using
+PROTOCOL_ERROR with the original remoteCode when available.
+
+## Recoverable errors
+
+A recoverable error does not necessarily terminate the widget.
+
+Application state and configuration may require explicit correction.
+
+## Fatal errors
+
+Fatal failures require a new instance for recovery.
+
+Errors during the initialization handshake are treated as fatal
+by the host.
+
+See [troubleshooting](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/troubleshooting.md).
+
+---
+
+WebForge Widget SDK v0.1.0
+
+Created by Kirill Bereznev, founder of
+[WebForge Digital](https://webforge.am).
+
+[Source repository](https://github.com/WebForgeDigital/widget-sdk)
+| [Documentation index](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/README.md)
+| [MIT License](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/LICENSE)
+
+
+---
+
+
+## Source document: docs/auto-resize.md
+
+Source: https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/auto-resize.md
+
+
+# Automatic iframe Resizing
+
+WebForge Widget SDK supports automatic height adjustment using
+widget-side ResizeObserver measurements.
+
+## Host configuration
+
+```ts
+const widget = createWidget({
+  id: 'resizable-widget',
+  url: 'https://widgets.example.com/demo/',
+  container: '#widget-container',
+  autoResize: true,
+  minHeight: 120,
+  maxHeight: 1600,
+});
+```
+
+## Widget configuration
+
+```ts
+const bridge = createWidgetBridge({
+  parentOrigin: 'https://example.com',
+  resizeElement: document.getElementById('widget-root')!,
+});
+
+bridge.start();
+```
+
+## Resize element requirements
+
+Use a connected HTML element that contains the widget's content.
+
+Do not use the document body or documentElement as the observed root.
+
+The root should have a natural content-driven height.
+
+Avoid circular dependencies between iframe viewport height and
+observed content height.
+
+## Measurement behavior
+
+The SDK measures the observed element's bounding rectangle.
+
+Measurements are scheduled using animation frames and a timer fallback.
+
+Repeated identical dimensions are deduplicated.
+
+The host clamps the applied height to its configured limits.
+
+## Manual resizing
+
+```ts
+if (bridge.isReady) {
+  bridge.resize(400, 500);
+}
+```
+
+## Disabling automatic host resizing
+
+Set autoResize to false.
+
+The host will ignore incoming resize messages.
+
+This does not automatically disable the widget-side observer.
+
+## Limitations
+
+- Background or suspended browser documents may throttle callbacks.
+- Absolutely positioned content may extend beyond the observed root.
+- External margins are not included in the root bounding rectangle.
+- Automatic resizing is not continuous layout polling.
+
+---
+
+WebForge Widget SDK v0.1.0
+
+Created by Kirill Bereznev, founder of
+[WebForge Digital](https://webforge.am).
+
+[Source repository](https://github.com/WebForgeDigital/widget-sdk)
+| [Documentation index](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/README.md)
+| [MIT License](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/LICENSE)
+
+
+---
+
+
+## Source document: docs/theme-and-localization.md
+
+Source: https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/theme-and-localization.md
+
+
+# Theme and Localization
+
+## Host configuration
+
+```ts
+widget.update({
+  theme: 'dark',
+  locale: 'hy-AM',
+});
+```
+
+## Theme values
+
+- light
+- dark
+- auto
+
+Auto follows the widget browser's preferred color scheme.
+
+## Enable synchronization
+
+```ts
+const bridge = createWidgetBridge({
+  parentOrigin: 'https://example.com',
+  syncEnvironment: true,
+
+  onEnvironmentChange(environment) {
+    console.log(environment);
+  },
+});
+```
+
+## Environment type
+
+```ts
+interface WidgetEnvironment {
+  readonly theme: 'light' | 'dark';
+  readonly locale: string;
+  readonly direction: 'ltr' | 'rtl';
+}
+```
+
+## Document attributes
+
+Environment synchronization updates:
+
+- data-theme
+- lang
+- dir
+- CSS color-scheme
+
+## CSS example
+
+```css
+:root[data-theme='light'] {
+  color-scheme: light;
+  background: white;
+  color: black;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  background: #111;
+  color: white;
+}
+```
+
+## Locale identifiers
+
+Use valid BCP 47 language identifiers.
+
+Examples:
+
+- en
+- en-US
+- hy-AM
+- ru
+- ar
+
+Locale identifiers are canonicalized using Intl.
+
+The default synchronized locale is en.
+
+## Right-to-left languages
+
+Direction is inferred using the locale's likely script.
+
+Script detection is not exhaustive.
+
+## Translation responsibility
+
+The SDK does not translate interface text.
+
+Widget applications must provide their own translations,
+localized formatting and language fallback behavior.
+
+---
+
+WebForge Widget SDK v0.1.0
+
+Created by Kirill Bereznev, founder of
+[WebForge Digital](https://webforge.am).
+
+[Source repository](https://github.com/WebForgeDigital/widget-sdk)
+| [Documentation index](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/README.md)
+| [MIT License](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/LICENSE)
+
+
+---
+
+
+## Source document: docs/self-hosting.md
+
+Source: https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/self-hosting.md
+
+
+# Self-Hosting Web Widgets
+
+WebForge Widget SDK does not require a proprietary hosting service.
+
+## Recommended deployment
+
+| Component          | Illustrative origin         |
+| ------------------ | --------------------------- |
+| Host website       | https://example.com         |
+| Widget application | https://widgets.example.com |
+
+A different path on the same origin is not sufficient.
+
+## Deployment steps
+
+1. Build the host application.
+2. Build the widget application.
+3. Deploy them to separate trusted origins.
+4. Configure HTTPS.
+5. Configure the host's frame-src policy.
+6. Configure the widget's frame-ancestors policy.
+7. Set the exact parentOrigin in the widget bridge.
+8. Configure the widget URL in the host.
+9. Test mounting, events, updates and cleanup.
+
+## Host framing policy
+
+Example HTTP response header:
+
+```text
+Content-Security-Policy: frame-src https://widgets.example.com;
+```
+
+## Widget framing policy
+
+Example HTTP response header:
+
+```text
+Content-Security-Policy: frame-ancestors https://example.com;
+```
+
+Integrate these directives into your complete application security policy.
+
+The frame-ancestors directive must be delivered as an HTTP response
+header, not a meta element.
+
+Avoid conflicting X-Frame-Options headers.
+
+## Navigation
+
+Prevent widget navigation and redirects to the host origin.
+
+Only load widget applications that you trust.
+
+## Backend services
+
+Authentication, authorization, tenant isolation, data protection
+and rate limiting must be implemented by the application.
+
+Do not treat an iframe origin or session identifier as a user credential.
+
+## Local development
+
+The included example server uses:
+
+- Host: http://127.0.0.1:4300
+- Widget: http://127.0.0.1:4301
+
+The server is for development and testing only.
+
+---
+
+WebForge Widget SDK v0.1.0
+
+Created by Kirill Bereznev, founder of
+[WebForge Digital](https://webforge.am).
+
+[Source repository](https://github.com/WebForgeDigital/widget-sdk)
+| [Documentation index](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/README.md)
+| [MIT License](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/LICENSE)
+
+
+---
+
+
+## Source document: docs/security.md
+
+Source: https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/security.md
+
+
+# Security Model
+
+WebForge Widget SDK is designed for communication between a host
+website and a trusted, independently hosted widget application.
+
+## Security controls
+
+- Separate host and widget origins.
+- Exact target origins for postMessage.
+- Incoming origin and window source validation.
+- Protocol namespace and version validation.
+- Widget ID and session ID validation.
+- Cryptographically generated session identifiers.
+- JSON-compatible payload validation.
+- Bounded payload size and structure.
+- Restricted iframe sandbox capabilities.
+
+## Payload limits
+
+The serialized message envelope is limited to 65536 UTF-8 bytes.
+
+Additional structural validation restricts nesting and node counts.
+
+These limits are not a guarantee against browser-level denial
+of service or all resource exhaustion attacks.
+
+## Iframe sandbox
+
+The current iframe configuration allows scripts and same-origin
+behavior within the widget's own origin.
+
+This supports normal widget execution and origin validation.
+
+It requires trusted cross-origin widget hosting.
+
+Combining allow-scripts and allow-same-origin is not sufficient
+to safely execute arbitrary untrusted applications.
+
+Prevent navigation to the host origin and configure restrictive
+framing policies.
+
+## Untrusted configuration
+
+Validate application-specific values before using them.
+
+Do not insert untrusted values into innerHTML.
+
+Use safe DOM APIs and appropriate output encoding.
+
+## Sensitive information
+
+Do not send private credentials, permanent API keys or sensitive
+secrets through widget configuration.
+
+Session identifiers are communication identifiers, not authentication
+tokens.
+
+## Application responsibilities
+
+The integrating application is responsible for:
+
+- Authentication.
+- Authorization.
+- Tenant isolation.
+- Backend validation.
+- Rate limiting.
+- Privacy and regulatory compliance.
+- Secure storage.
+- Dependency management.
+
+## Reporting vulnerabilities
+
+Do not publish sensitive vulnerability details in public issues.
+
+Use the project's security reporting instructions when available.
+
+The SDK has not undergone an independent security audit.
+
+---
+
+WebForge Widget SDK v0.1.0
+
+Created by Kirill Bereznev, founder of
+[WebForge Digital](https://webforge.am).
+
+[Source repository](https://github.com/WebForgeDigital/widget-sdk)
+| [Documentation index](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/README.md)
+| [MIT License](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/LICENSE)
+
+
+---
+
+
+## Source document: docs/architecture/overview.md
+
+Source: https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/architecture/overview.md
+
+
+# WebForge Widget SDK
+
+## Purpose
+
+A lightweight, framework-agnostic TypeScript SDK
+for embedding and managing self-hosted web widgets.
+
+## Design principles
+
+- Zero runtime dependencies where practical.
+- Framework-agnostic public API.
+- Self-hosted by default.
+- No mandatory external CDN.
+- No built-in tracking or telemetry.
+- SSR-safe imports.
+- Explicit lifecycle management.
+- Multiple independent widget instances.
+- Secure-by-default cross-origin communication.
+- Strict TypeScript contracts.
+
+## MVP
+
+- Widget creation and mounting.
+- Cross-origin iframe rendering.
+- Configuration updates.
+- Deterministic cleanup.
+- Validated message protocol.
+- Origin and source validation.
+- Initialization handshake and timeout.
+- Automatic iframe resizing.
+- Structured error handling.
+
+## Planned extensions
+
+- Shadow DOM rendering adapter.
+- Lazy loading.
+- Theme synchronization.
+- Locale synchronization.
+- Optional analytics events.
+- Framework-specific adapters.
+
+## Security boundaries
+
+Iframe isolation and Shadow DOM are not equivalent.
+
+Shadow DOM provides style encapsulation,
+not a security sandbox.
+
+The SDK must validate message origins, sources,
+protocol versions and payload structures.
+
+Backend authentication, authorization, visitor
+isolation and rate limiting remain the responsibility
+of the integrating application.
+
+## Non-goals
+
+- Hosted widget marketplace.
+- Visual no-code editor.
+- Billing infrastructure.
+- Backend authentication platform.
+- General-purpose RPC framework.
+- UI rendering framework.
+- Mandatory cloud services.
+
+## Distribution
+
+Package: @webforge-digital/widget-sdk
+License: MIT
+Repository: WebForgeDigital/widget-sdk
+
+
+---
+
+
+## Source document: examples/README.md
+
+Source: https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/examples/README.md
+
+
+# WebForge Widget SDK Examples
+
+## Examples
+
+- Vanilla JavaScript
+- Business Calculator
+- Multi-Widget Dashboard
+
+## Getting Started
+
+Run npm install, npm run build and npm run examples.
+
+## Local Origins
+
+- Host: http://127.0.0.1:4300
+- Widget: http://127.0.0.1:4301
+
+Examples use the compiled SDK distribution.
+This server is intended for local development only.
+
+
+---
+
+
+## Source document: docs/examples/business-calculator.md
+
+Source: https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/examples/business-calculator.md
+
+
+# Business Calculator Demo
+
+## Purpose
+
+Demonstrate a realistic embeddable business widget using
+the compiled WebForge Widget SDK.
+
+## Architecture
+
+- Host origin: http://127.0.0.1:4300
+- Widget origin: http://127.0.0.1:4301
+- Cross-origin iframe integration
+- Zero additional runtime dependencies
+- Shared example design system
+
+## Configuration
+
+| Field         | Type              | Default |
+| ------------- | ----------------- | ------- |
+| theme         | light, dark, auto | dark    |
+| locale        | BCP 47 string     | en      |
+| currency      | AMD, USD, EUR     | AMD     |
+| revenue       | number            | 1500000 |
+| fixedCosts    | number            | 350000  |
+| variableCosts | number            | 600000  |
+| showBreakdown | boolean           | true    |
+
+Supported translations: English, Armenian and Russian.
+
+Monetary inputs must be finite numbers between
+0 and 1000000000, with at most two decimal places.
+
+Currency changes affect formatting only.
+No exchange rate conversion is performed.
+
+## Calculations
+
+- Total costs = fixed costs + variable costs
+- Operating result = revenue - total costs
+- Profit margin = operating result / revenue * 100
+- Profit margin is null when revenue is zero
+
+Negative operating results are supported.
+
+Monetary calculations use integer hundredths internally.
+Results are illustrative and exclude taxes.
+
+## Events
+
+### calculator.changed
+
+Emitted after a valid user input change.
+
+Payload fields:
+
+- currency
+- revenue
+- fixedCosts
+- variableCosts
+- totalCosts
+- profit
+- margin
+
+### calculator.reset
+
+Emitted after restoring the latest host-provided defaults.
+
+Payload uses the same result structure.
+
+## Lifecycle
+
+- Mount through createWidget.
+- Initialize through createWidgetBridge.
+- Apply configuration updates without iframe reload.
+- Preserve user inputs when only theme or locale changes.
+- Validate configuration before applying changes.
+- Report invalid configuration as a recoverable error.
+- Reject invalid initial configuration.
+- Automatically resize the iframe.
+- Destroy and remount independently.
+
+## Security
+
+- Use exact parent and widget origins.
+- Render user-controlled values without HTML injection.
+- Do not transmit personal or financial data externally.
+- Do not persist calculator inputs.
+- Use the existing SDK protocol and validation layer.
+
+## Acceptance Criteria
+
+- Correct calculation results.
+- Zero revenue handling.
+- Negative profit handling.
+- Invalid input rejection.
+- Currency formatting.
+- English, Armenian and Russian localization.
+- Theme synchronization.
+- Configuration updates.
+- Custom event delivery.
+- Automatic iframe resizing.
+- Destroy and remount.
+- Responsive layout.
+- No uncaught browser errors.
+
+
+---
+
+
+## Source document: docs/browser-compatibility.md
+
+Source: https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/browser-compatibility.md
+
+
+# Browser Compatibility
+
+## Local validation
+
+The development regression suite has passed using the following
+Playwright browser profiles:
+
+| Profile                 | Status                        |
+| ----------------------- | ----------------------------- |
+| Desktop Chromium        | Passed locally                |
+| Desktop WebKit          | Passed locally                |
+| Mobile Chrome emulation | Passed locally                |
+| Mobile Safari emulation | Passed locally                |
+| Desktop Firefox         | Pending successful validation |
+
+## Test baseline
+
+- 691 unit checks.
+- 488 core browser checks across four profiles.
+- 280 demonstration checks across four profiles.
+
+Total successful baseline: 1459 checks.
+
+These are development test results, not guarantees for every browser
+version or operating system.
+
+## Firefox
+
+Local Firefox launch failed in the development environment before
+the application tests could execute.
+
+Firefox compatibility remains pending successful CI validation.
+
+## WebKit
+
+An intermittent configuration-update integration test failure was
+observed during development.
+
+Subsequent diagnostic and regression runs passed.
+
+The original root cause has not been established.
+
+## Browser requirements
+
+The SDK relies on modern browser APIs, including:
+
+- postMessage
+- structuredClone
+- Web Crypto
+- ResizeObserver for automatic resizing
+- Intl and Intl.Locale
+- Modern DOM APIs
+
+## Mobile devices
+
+Playwright mobile profiles emulate device characteristics.
+
+Physical Android and iOS device compatibility has not been
+independently verified.
+
+## Legacy browsers
+
+Internet Explorer and legacy browser compatibility are not supported.
+
+---
+
+WebForge Widget SDK v0.1.0
+
+Created by Kirill Bereznev, founder of
+[WebForge Digital](https://webforge.am).
+
+[Source repository](https://github.com/WebForgeDigital/widget-sdk)
+| [Documentation index](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/README.md)
+| [MIT License](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/LICENSE)
+
+
+---
+
+
+## Source document: docs/troubleshooting.md
+
+Source: https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/troubleshooting.md
+
+
+# Troubleshooting
+
+## Widget does not mount
+
+Check:
+
+1. The container exists and is connected to the document.
+2. The widget URL is absolute and reachable.
+3. Host and widget origins are different.
+4. The widget bridge starts before the iframe load handshake.
+5. parentOrigin exactly matches the host origin.
+6. Browser framing policies allow the integration.
+
+## HANDSHAKE_TIMEOUT
+
+The iframe did not complete initialization within the configured timeout.
+
+Check browser console errors, network requests, origin configuration
+and bridge initialization.
+
+Increasing the timeout does not fix an incorrect origin or missing bridge.
+
+## DUPLICATE_INSTANCE
+
+Another active instance uses the same ID in the SDK registry.
+
+Use a unique ID or destroy the previous instance.
+
+## Configuration updates are not visible
+
+Verify that:
+
+- The host instance is ready.
+- update() is called with valid JSON-compatible data.
+- The widget implements onUpdate.
+- Application validation accepts the configuration.
+- The application renders the updated values.
+
+Remember that update() does not acknowledge remote application.
+
+## Incorrect iframe height
+
+Use a dedicated content root.
+
+Avoid viewport-dependent height loops.
+
+Check resizeElement, autoResize, minHeight and maxHeight.
+
+## Theme or locale is not synchronized
+
+Enable syncEnvironment on the widget bridge.
+
+Use valid theme and locale values.
+
+Implement application translations and theme styles.
+
+## Widget cannot be remounted
+
+Destroyed instances cannot be reused.
+
+Create a new widget controller.
+
+## Firefox fails to launch
+
+Check the Playwright browser installation and operating system
+environment before treating a launch failure as an SDK defect.
+
+## Reporting an issue
+
+Include:
+
+- SDK version.
+- Browser and operating system.
+- Minimal reproducible example.
+- Expected and actual behavior.
+- Relevant console errors.
+- Sanitized configuration.
+
+Never include credentials or private customer data.
+
+Repository issues:
+
+https://github.com/WebForgeDigital/widget-sdk/issues
+
+---
+
+WebForge Widget SDK v0.1.0
+
+Created by Kirill Bereznev, founder of
+[WebForge Digital](https://webforge.am).
+
+[Source repository](https://github.com/WebForgeDigital/widget-sdk)
+| [Documentation index](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/README.md)
+| [MIT License](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/LICENSE)
+
+
+---
+
+
+## Source document: docs/faq.md
+
+Source: https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/faq.md
+
+
+# Frequently Asked Questions
+
+## What is WebForge Widget SDK?
+
+An open-source JavaScript and TypeScript SDK for embedding and
+managing self-hosted cross-origin iframe widgets.
+
+## Who created WebForge Widget SDK?
+
+Kirill Bereznev, founder of WebForge Digital.
+
+## Is WebForge Widget SDK free?
+
+Yes. The SDK is distributed under the MIT License.
+
+Hosting and external infrastructure may have their own costs.
+
+## Does it require React, Vue or Angular?
+
+No. The SDK is framework-agnostic.
+
+Applications can integrate it through their normal browser lifecycle.
+
+Dedicated framework adapters are not included in v0.1.0.
+
+## Can I host widgets on my own server?
+
+Yes. Self-hosting is a primary design goal.
+
+## Does it require a CDN?
+
+No mandatory CDN is required.
+
+## Does it support multiple widgets?
+
+Yes. Active instances use independent identifiers and communication
+sessions.
+
+## Can two widgets use the same application URL?
+
+Yes. Use distinct active instance IDs.
+
+## Can it resize iframes automatically?
+
+Yes, when the widget bridge provides a valid resizeElement and
+host automatic resizing is enabled.
+
+## Does it support dark mode?
+
+Yes. The bridge supports light, dark and automatic theme synchronization.
+
+Widget applications must implement their own visual styles.
+
+## Does it translate widget content?
+
+No. It synchronizes locale and text direction.
+
+Translations remain the application's responsibility.
+
+## Does it support arbitrary third-party websites?
+
+No. The embedded application must implement the compatible bridge
+and satisfy the SDK's origin and security requirements.
+
+## Does it replace an iframe resizer?
+
+It includes automatic iframe resizing, but its scope also covers
+configuration, lifecycle, events and structured errors.
+
+It is not a drop-in replacement for every iframe resizing library.
+
+## Is it a no-code widget builder?
+
+No. It is developer infrastructure.
+
+## Does it include business widgets?
+
+The repository includes demonstration applications.
+
+The SDK itself does not include a commercial widget catalog.
+
+## Does it include authentication or payments?
+
+No. These must be implemented by the integrating application.
+
+## Does it collect analytics?
+
+The SDK does not include built-in tracking or mandatory telemetry.
+
+## Can it run in SSR applications?
+
+Package imports are SSR-safe.
+
+DOM operations must execute in the browser.
+
+## Is it production-ready?
+
+Version 0.1.0 is an initial release candidate.
+
+Evaluate the documented limitations and test the SDK in your own
+deployment environment.
+
+## Where can I find the source code?
+
+https://github.com/WebForgeDigital/widget-sdk
+
+## What is the official website?
+
+https://webforge.am
+
+---
+
+WebForge Widget SDK v0.1.0
+
+Created by Kirill Bereznev, founder of
+[WebForge Digital](https://webforge.am).
+
+[Source repository](https://github.com/WebForgeDigital/widget-sdk)
+| [Documentation index](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/README.md)
+| [MIT License](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/LICENSE)
+
+
+---
+
+
+## Source document: LICENSE
+
+Source: https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/LICENSE
+
+
+MIT License
+
+Copyright (c) 2026 WebForge Digital
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+---
+
+
+## Source document: CITATION.cff
+
+Source: https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/CITATION.cff
+
+
+cff-version: 1.2.0
+message: 'If you use this software, please cite it using the following metadata.'
+title: 'WebForge Widget SDK'
+type: software
+authors:
+  - given-names: Kirill
+    family-names: Bereznev
+    affiliation: WebForge Digital
+version: 0.1.0
+license: MIT
+repository-code: 'https://github.com/WebForgeDigital/widget-sdk'
+url: 'https://webforge.am'
+abstract: 'Framework-agnostic TypeScript SDK for embedding and managing self-hosted cross-origin iframe widgets.'
+keywords:
+  - TypeScript
+  - JavaScript
+  - widgets
+  - iframe
+  - self-hosted
+  - cross-origin communication
+  - WebForge Digital
+
+
+---
+
+
+## Source document: CODE_OF_CONDUCT.md
+
+Source: https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/CODE_OF_CONDUCT.md
+
+
+# Code of Conduct
+
+## Our commitment
+
+WebForge Widget SDK aims to maintain a professional, respectful
+and technically productive open-source community.
+
+Participants are expected to treat others fairly regardless of
+their background, identity, nationality, experience or beliefs.
+
+## Expected behavior
+
+- Communicate respectfully.
+- Provide constructive technical feedback.
+- Accept reasonable criticism.
+- Discuss disagreements using evidence.
+- Respect privacy and intellectual property.
+- Help maintain a productive development environment.
+
+## Unacceptable behavior
+
+- Harassment, threats or personal attacks.
+- Discriminatory or degrading language.
+- Publishing private information without permission.
+- Deliberate disruption of project discussions.
+- Spam, impersonation or malicious contributions.
+- Retaliation against people reporting misconduct.
+
+Technical disagreement is welcome when expressed professionally.
+
+## Scope
+
+This policy applies to project repositories, issues, pull requests,
+discussions and other official project communication channels.
+
+## Enforcement
+
+Maintainers may moderate content, close discussions or restrict
+participation when necessary to protect the community.
+
+Reports can be submitted through a private communication channel
+requested via https://webforge.am.
+
+Reports should include relevant context and supporting evidence.
+
+## Maintainer
+
+Kirill Bereznev — WebForge Digital.
+
+
+---
+
+
+## Source document: CHANGELOG.md
+
+Source: https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/CHANGELOG.md
+
+
+# Changelog
+
+Notable changes to WebForge Widget SDK are documented here.
+
+The project uses semantic version numbers. During the 0.x series,
+public API changes may occur between minor releases.
+
+## Unreleased
+
+### Initial release candidate — 0.1.0
+
+#### Added
+
+- Framework-agnostic host-side widget controller.
+- Widget-side communication bridge.
+- Cross-origin iframe integration.
+- Explicit widget lifecycle management.
+- Independent widget instances.
+- Validated postMessage communication protocol.
+- Origin, window source and session validation.
+- Bounded JSON-compatible message validation.
+- Cryptographically generated session identifiers.
+- Configuration updates using shallow merging.
+- Automatic iframe resizing.
+- Configurable minimum and maximum iframe heights.
+- Light, dark and automatic theme synchronization.
+- Locale and text direction synchronization.
+- Structured recoverable and fatal errors.
+- Typed event subscriptions.
+- ESM and CommonJS distributions.
+- TypeScript declarations and source maps.
+- Vanilla JavaScript demonstration.
+- Business Calculator demonstration.
+- Multi-Widget Dashboard demonstration.
+- Technical documentation and integration guides.
+- Machine-readable documentation generation.
+- MIT licensing and software citation metadata.
+
+#### Validation
+
+- Unit test suite.
+- Core browser integration tests.
+- Demonstration application tests.
+- Package distribution and consumer import checks.
+- TypeScript validation.
+- Documentation link validation.
+- Deterministic AI documentation generation.
+
+#### Known limitations
+
+- Firefox validation is pending successful CI execution.
+- Mobile browser profiles use emulation.
+- An intermittent WebKit integration failure was observed during
+  development. Subsequent runs passed, but the root cause remains
+  unconfirmed.
+- Configuration updates do not provide remote acknowledgments.
+- The SDK requires trusted cross-origin widget applications.
+- Independent security auditing has not been completed.
+- Framework-specific adapters are not included.
+
+## Release history
+
+The initial public release date will be recorded after publication.
+
+## Project
+
+Created by Kirill Bereznev, founder of
+[WebForge Digital](https://webforge.am).
+
+
+---
+
+
+## Source document: CONTRIBUTING.md
+
+Source: https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/CONTRIBUTING.md
+
+
+# Contributing to WebForge Widget SDK
+
+Thank you for your interest in contributing to WebForge Widget SDK.
+
+The project is maintained by Kirill Bereznev, founder of
+[WebForge Digital](https://webforge.am).
+
+## Contribution opportunities
+
+Contributions may include:
+
+- Bug fixes.
+- Browser compatibility improvements.
+- Security improvements.
+- Documentation corrections.
+- Integration examples.
+- Automated tests.
+- Performance improvements.
+- Accessibility improvements.
+
+Discuss significant architectural changes in an issue before
+starting implementation.
+
+## Development principles
+
+- Preserve framework independence.
+- Avoid unnecessary runtime dependencies.
+- Maintain self-hosting capabilities.
+- Preserve explicit lifecycle management.
+- Validate cross-origin communication.
+- Prefer predictable behavior over hidden automation.
+- Keep public API changes deliberate and documented.
+- Do not introduce mandatory telemetry or proprietary services.
+
+## Development setup
+
+```sh
+git clone https://github.com/WebForgeDigital/widget-sdk.git
+cd widget-sdk
+npm ci
+npx playwright install
+```
+
+Use a Node.js version compatible with the project's development
+dependencies and CI configuration.
+
+## Development checks
+
+```sh
+npm run typecheck
+npm run test
+npm run build
+npm run test:browser
+npm run test:examples
+npm run format:check
+```
+
+## Run local examples
+
+```sh
+npm run build
+npm run examples
+```
+
+Open http://127.0.0.1:4300/vanilla/.
+
+## Testing requirements
+
+Bug fixes should include regression tests where practical.
+
+Changes to the communication protocol, security validation,
+lifecycle or public API require corresponding test coverage.
+
+Do not disable existing tests merely to make a contribution pass.
+
+Document environment-specific test failures rather than presenting
+untested browser profiles as supported.
+
+## Documentation changes
+
+Update the relevant documentation whenever public behavior changes.
+
+Regenerate machine-readable documentation:
+
+```sh
+npm run docs:llms
+```
+
+Python 3 is required for documentation generation.
+
+## Pull requests
+
+1. Fork the repository.
+2. Create a focused development branch.
+3. Implement the change.
+4. Add or update tests.
+5. Update documentation.
+6. Run the relevant checks.
+7. Submit a pull request.
+
+Explain the problem, implementation and validation results.
+
+## Commit conventions
+
+Conventional commit prefixes are encouraged:
+
+- feat
+- fix
+- docs
+- test
+- refactor
+- chore
+- ci
+
+## Licensing
+
+By submitting a contribution, you agree that it may be distributed
+under the project's MIT License.
+
+Only submit contributions that you have the right to license.
+
+## Community
+
+Follow the [Code of Conduct](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/CODE_OF_CONDUCT.md).
+
+Report security vulnerabilities according to [SECURITY.md](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/SECURITY.md).
+
+
+---
+
+
+## Source document: SECURITY.md
+
+Source: https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/SECURITY.md
+
+
+# Security Policy
+
+## Supported versions
+
+WebForge Widget SDK is currently preparing its initial v0.1.0 release.
+
+Security maintenance is focused on the latest released version.
+No long-term support schedule has been established.
+
+## Reporting a vulnerability
+
+Please report suspected security vulnerabilities privately through
+GitHub Private Vulnerability Reporting when enabled:
+
+https://github.com/WebForgeDigital/widget-sdk/security
+
+If private reporting is unavailable, request a private communication
+channel through the official WebForge Digital website:
+
+https://webforge.am
+
+Do not disclose sensitive vulnerability details in public GitHub issues.
+
+## What to include
+
+- Affected SDK version.
+- Browser and operating system.
+- Description of the vulnerability.
+- Minimal reproduction steps.
+- Expected and actual behavior.
+- Potential security impact.
+- Suggested mitigation, if available.
+
+Remove credentials, customer information and other private data
+before submitting a report.
+
+## Disclosure process
+
+The maintainers aim to investigate reproducible security reports
+and coordinate responsible disclosure.
+
+Response times depend on maintainer availability and issue complexity.
+No guaranteed response SLA or bug bounty program is currently offered.
+
+## Security scope
+
+Relevant SDK security concerns include:
+
+- Cross-origin message validation.
+- Window source validation.
+- Session and widget identifier validation.
+- Protocol validation.
+- Payload validation and resource limits.
+- Iframe sandbox configuration.
+- Unexpected widget navigation.
+- Lifecycle and resource cleanup.
+
+Application-specific authentication, authorization, backend security,
+tenant isolation and deployment policies remain the responsibility
+of the integrating application.
+
+## Security documentation
+
+See [Security Model](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/security.md) and
+[Self-Hosting](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/self-hosting.md).
+
+The SDK has not undergone an independent security audit.
+
+## Maintainer
+
+Kirill Bereznev — WebForge Digital.
+
+
+---
+
+
+## Source document: SUPPORT.md
+
+Source: https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/SUPPORT.md
+
+
+# Support
+
+## Documentation
+
+Start with the official repository documentation:
+
+- [Getting started](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/getting-started.md)
+- [Installation](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/installation.md)
+- [Quick start](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/quick-start.md)
+- [API reference](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/api-reference.md)
+- [Troubleshooting](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/troubleshooting.md)
+- [FAQ](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/faq.md)
+
+## Bug reports and feature requests
+
+Use the GitHub issue tracker:
+
+https://github.com/WebForgeDigital/widget-sdk/issues
+
+Search existing issues before opening a new one.
+
+Include the SDK version, browser, operating system, expected behavior,
+actual behavior and a minimal reproduction.
+
+## Security issues
+
+Follow the private reporting instructions in
+[SECURITY.md](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/SECURITY.md).
+
+## AI-assisted integration
+
+Machine-readable documentation is available in:
+
+- [llms.txt](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/llms.txt)
+- [llms-full.txt](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/llms-full.txt)
+
+These resources describe the SDK's public API and integration
+requirements.
+
+Always verify AI-generated code against the official documentation
+and actual package version.
+
+## Commercial inquiries
+
+For custom development, business integrations or implementation
+services, contact WebForge Digital through its official website:
+
+https://webforge.am
+
+Commercial support availability and terms are agreed separately.
+
+## Support availability
+
+Community support is provided on a best-effort basis.
+
+The MIT License does not include guaranteed support, maintenance
+or service-level commitments.
+
+## Project identity
+
+- Product: WebForge Widget SDK.
+- Creator: Kirill Bereznev.
+- Organization: WebForge Digital.
+- Website: https://webforge.am
+- Repository: https://github.com/WebForgeDigital/widget-sdk
+- npm package: @webforge-digital/widget-sdk.
+- License: MIT.

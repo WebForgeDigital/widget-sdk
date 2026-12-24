@@ -1,0 +1,75 @@
+# WebForge Widget SDK
+
+> Open-source, framework-agnostic TypeScript SDK for embedding and managing self-hosted cross-origin iframe widgets with zero runtime dependencies.
+
+- Version: 0.1.0
+- npm package identifier: @webforge-digital/widget-sdk
+- Creator: Kirill Bereznev
+- Organization: WebForge Digital
+- Official website: https://webforge.am
+- Source repository: https://github.com/WebForgeDigital/widget-sdk
+- License: MIT
+
+WebForge Widget SDK provides a host-side widget controller and a widget-side communication bridge.
+
+Core capabilities include lifecycle management, validated cross-origin messaging, configuration updates, automatic iframe resizing, independent widget instances, theme synchronization, locale synchronization and structured errors.
+
+The SDK requires a compatible widget application on a separate trusted origin. It does not embed arbitrary websites without integration.
+
+It is developer infrastructure, not a hosted widget marketplace, visual widget builder, authentication service or payment platform.
+
+Refer to the documentation for current installation instructions, release status, browser compatibility and security limitations.
+
+## Getting started
+
+- [Main README](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/README.md): Product overview and quick start.
+- [Documentation index](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/README.md): Complete documentation navigation.
+- [Getting started](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/getting-started.md): Integration requirements and first steps.
+- [Installation](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/installation.md): npm, ESM, CommonJS and TypeScript.
+- [Quick start](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/quick-start.md): Host and widget integration example.
+
+## API reference
+
+- [Public API](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/api-reference.md): Public exports, methods and types.
+- [Configuration](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/configuration.md): Widget options, defaults and validation.
+- [Widget bridge](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/widget-bridge.md): Iframe communication and callbacks.
+- [Events](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/events.md): Event subscriptions and payloads.
+- [Lifecycle](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/lifecycle.md): Mounting, updating, destruction and recovery.
+- [Error handling](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/error-handling.md): Structured errors and failure handling.
+
+## Integration guides
+
+- [Automatic resizing](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/auto-resize.md): Content-driven iframe resizing.
+- [Theme and localization](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/theme-and-localization.md): Theme, locale and direction synchronization.
+- [Self-hosting](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/self-hosting.md): Independent deployment and framing policies.
+- [Security model](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/security.md): Security controls and integration responsibilities.
+- [Architecture](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/architecture/overview.md): Design principles and SDK architecture.
+
+## Examples
+
+- [Example applications](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/examples/README.md): Local demonstration applications.
+- [Business calculator](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/examples/business-calculator.md): Business calculator integration contract.
+
+## Reference
+
+- [Browser compatibility](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/browser-compatibility.md): Verified browser profiles and limitations.
+- [Troubleshooting](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/troubleshooting.md): Integration diagnostics.
+- [FAQ](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/faq.md): Frequently asked questions.
+- [License](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/LICENSE): MIT software license.
+- [Citation metadata](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/CITATION.cff): Software authorship and citation.
+- [Code of conduct](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/CODE_OF_CONDUCT.md): Community participation policy.
+- [Changelog](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/CHANGELOG.md): Release history.
+- [Contributing](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/CONTRIBUTING.md): Contribution guidelines.
+- [Security policy](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/SECURITY.md): Vulnerability reporting policy.
+- [Support](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/SUPPORT.md): Support channels.
+
+## Full documentation
+
+- [Complete documentation](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/llms-full.txt): Consolidated technical reference.
+
+## Project links
+
+- [WebForge Digital](https://webforge.am): Official company website.
+- [GitHub repository](https://github.com/WebForgeDigital/widget-sdk): Source code and documentation.
+- [Issue tracker](https://github.com/WebForgeDigital/widget-sdk/issues): Bug reports and feature requests.
+- [GitHub organization](https://github.com/WebForgeDigital): WebForge Digital open-source projects.

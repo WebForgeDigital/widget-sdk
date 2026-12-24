@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Vanilla JavaScript | WebForge Widget SDK</title>
+    <link rel="stylesheet" href="/shared/styles.css" />
+    <script type="module" src="/vanilla/app.js"></script>
+  </head>
+  <body>
+    <header class="header">
+      <div class="container row between">
+        <a class="brand" href="/vanilla/">WebForge Digital</a>
+        <nav class="navigation" aria-label="Examples">
+          <a href="/vanilla/" aria-current="page">Vanilla JS</a>
+          <a href="/business-calculator/">Calculator</a>
+          <a href="/multi-widget/">Multi-Widget</a>
+        </nav>
+      </div>
+    </header>
+
+    <section class="hero container">
+      <p class="eyebrow">WebForge Widget SDK</p>
+      <h1>Vanilla JavaScript Integration</h1>
+      <p class="muted">
+        Explore cross-origin widget integration without frameworks or runtime dependencies.
+      </p>
+    </section>
+
+    <main class="main container stack">
+      <div class="grid grid-2">
+        <section class="card stack">
+          <h2>Host Controls</h2>
+
+          <div class="field">
+            <label for="theme">Widget theme</label>
+            <select class="select" id="theme">
+              <option value="dark">Dark</option>
+              <option value="light">Light</option>
+              <option value="auto">System</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="locale">Widget locale</label>
+            <select class="select" id="locale">
+              <option value="en">English</option>
+              <option value="hy-AM">Armenian</option>
+              <option value="ru">Russian</option>
+              <option value="ar">Arabic (RTL)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="message">Widget message</label>
+            <input class="input" id="message" maxlength="200" value="Hello, WebForge!" />
+          </div>
+
+          <button class="button" id="mount">Mount widget</button>
+
+          <button class="button button-secondary" id="update" disabled>Update configuration</button>
+
+          <button class="button button-danger" id="destroy" disabled>Destroy widget</button>
+
+          <p class="muted small">
+            A destroyed instance cannot be mounted again. Mount creates a new independent instance.
+          </p>
+        </section>
+
+        <section class="card stack">
+          <div class="row between">
+            <h2>Live Widget</h2>
+            <span class="status" id="status" data-state="idle" role="status">idle</span>
+          </div>
+
+          <div class="widget-container" id="widget-container"></div>
+
+          <p class="small muted">Widget origin: http://127.0.0.1:4301</p>
+
+          <div class="row between">
+            <span class="muted small">Reported height</span>
+            <strong id="height">--</strong>
+          </div>
+        </section>
+      </div>
+
+      <div class="grid grid-2">
+        <section class="card stack">
+          <div class="row between">
+            <h2>Event Log</h2>
+            <button class="button button-secondary" id="clear-log">Clear</button>
+          </div>
+
+          <pre class="event-log" id="event-log" role="log" aria-label="SDK events"></pre>
+        </section>
+
+        <section class="card stack">
+          <h2>Configuration</h2>
+          <pre class="code" id="configuration"></pre>
+        </section>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="container row between">
+        <span>WebForge Digital - MIT License</span>
+        <a href="https://github.com/WebForgeDigital/widget-sdk"> GitHub </a>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WebForge Multi-Widget Dashboard</title>
+    <link rel="stylesheet" href="/shared/styles.css" />
+    <script type="module" src="/multi-widget/app.js"></script>
+  </head>
+  <body>
+    <header class="header">
+      <div class="container">
+        <p class="brand">WebForge Widget SDK</p>
+        <nav class="navigation">
+          <a href="/vanilla/">Vanilla JS</a>
+          <a href="/business-calculator/">Calculator</a>
+          <a href="/multi-widget/" aria-current="page"> Multi-Widget </a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container main stack">
+      <section class="hero">
+        <p class="eyebrow">SDK Integration Example 03</p>
+        <h1>Multi-Widget Dashboard</h1>
+        <p class="muted">Independent widget instances with shared host controls.</p>
+      </section>
+
+      <section class="card stack">
+        <h2>Dashboard controls</h2>
+
+        <div class="grid grid-2">
+          <label class="field">
+            <span>Theme</span>
+            <select id="theme" class="select">
+              <option value="dark">Dark</option>
+              <option value="light">Light</option>
+              <option value="auto">System</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Language</span>
+            <select id="locale" class="select">
+              <option value="en">English</option>
+              <option value="hy-AM">Հայերեն</option>
+              <option value="ru">Русский</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="row">
+          <button id="mount-all" class="button">Mount all</button>
+
+          <button id="update-all" class="button button-secondary">Update all</button>
+
+          <button id="destroy-all" class="button button-danger">Destroy all</button>
+        </div>
+
+        <p>
+          Active widgets:
+          <strong id="active-count">0</strong> / 3
+        </p>
+      </section>
+
+      <div id="dashboard" class="grid grid-2"></div>
+
+      <section class="card stack">
+        <div class="row between">
+          <h2>Event log</h2>
+          <button id="clear-log" class="button button-secondary">Clear</button>
+        </div>
+
+        <pre id="event-log" class="code event-log" role="log"></pre>
+      </section>
+    </main>
+
+    <footer class="footer container">
+      <a href="https://github.com/WebForgeDigital/widget-sdk"> WebForge Widget SDK · MIT </a>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,93 @@
+{
+  "name": "@webforge-digital/widget-sdk",
+  "version": "0.1.0",
+  "description": "Lightweight, zero-runtime-dependency TypeScript SDK for embedding and managing self-hosted cross-origin iframe widgets.",
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:browser": "playwright test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "examples": "node examples/server.mjs",
+    "test:examples": "playwright test --config=playwright.examples.config.ts",
+    "docs:llms": "python3 scripts/generate-llms.py"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/WebForgeDigital/widget-sdk.git"
+  },
+  "keywords": [
+    "widget",
+    "widget-sdk",
+    "embeddable-widget",
+    "iframe",
+    "iframe-sdk",
+    "iframe-resizer",
+    "cross-origin",
+    "postmessage",
+    "self-hosted",
+    "typescript",
+    "javascript",
+    "framework-agnostic",
+    "widget-bridge",
+    "widget-integration",
+    "auto-resize",
+    "localization",
+    "zero-dependencies",
+    "open-source",
+    "webforge",
+    "webforge-digital"
+  ],
+  "author": {
+    "name": "Kirill Bereznev",
+    "url": "https://webforge.am"
+  },
+  "license": "MIT",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/WebForgeDigital/widget-sdk/issues"
+  },
+  "homepage": "https://github.com/WebForgeDigital/widget-sdk#readme",
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "esbuild": "0.28.2",
+    "prettier": "^3.10.3",
+    "tsup": "^9.0.0",
+    "typescript": "6.0.2",
+    "vitest": "^5.1.2"
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "contributors": [
+    {
+      "name": "WebForge Digital",
+      "url": "https://webforge.am"
+    }
+  ]
+}

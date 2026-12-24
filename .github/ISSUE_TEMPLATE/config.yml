@@ -1,0 +1,14 @@
+blank_issues_enabled: false
+
+contact_links:
+  - name: Documentation
+    url: https://github.com/WebForgeDigital/widget-sdk/tree/main/docs
+    about: Read the integration guides and API reference.
+
+  - name: Security reporting
+    url: https://github.com/WebForgeDigital/widget-sdk/security
+    about: Review the private vulnerability reporting instructions.
+
+  - name: WebForge Digital
+    url: https://webforge.am
+    about: Commercial development and integration inquiries.

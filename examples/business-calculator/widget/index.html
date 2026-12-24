@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WebForge Business Calculator</title>
+    <link rel="stylesheet" href="/shared/styles.css" />
+    <script type="module" src="/business-calculator/app.js"></script>
+  </head>
+  <body>
+    <main id="widget-root" class="widget-root">
+      <section class="card stack">
+        <p class="eyebrow">WebForge Digital</p>
+        <h2 id="title">Business Calculator</h2>
+        <span id="status" class="status" data-state="mounting" role="status"> Waiting </span>
+
+        <label class="field">
+          <span id="revenue-label">Monthly revenue</span>
+          <input
+            id="revenue"
+            class="input"
+            type="text"
+            inputmode="decimal"
+            maxlength="14"
+            disabled
+          />
+        </label>
+
+        <label class="field">
+          <span id="fixed-label">Fixed costs</span>
+          <input
+            id="fixed-costs"
+            class="input"
+            type="text"
+            inputmode="decimal"
+            maxlength="14"
+            disabled
+          />
+        </label>
+
+        <label class="field">
+          <span id="variable-label">Variable costs</span>
+          <input
+            id="variable-costs"
+            class="input"
+            type="text"
+            inputmode="decimal"
+            maxlength="14"
+            disabled
+          />
+        </label>
+
+        <p id="validation-error" class="status" data-state="error" role="alert" hidden></p>
+
+        <div class="stack" aria-live="polite">
+          <span id="profit-label" class="muted"> Operating result </span>
+          <div id="profit" class="metric">—</div>
+
+          <span id="margin-label" class="muted"> Profit margin </span>
+          <div id="margin" class="metric">—</div>
+        </div>
+
+        <section id="breakdown" class="stack">
+          <h3 id="breakdown-title">Cost breakdown</h3>
+          <div class="row between">
+            <span id="fixed-result-label">Fixed costs</span>
+            <strong id="fixed-result">—</strong>
+          </div>
+          <div class="row between">
+            <span id="variable-result-label"> Variable costs </span>
+            <strong id="variable-result">—</strong>
+          </div>
+          <div class="row between">
+            <span id="total-label">Total costs</span>
+            <strong id="total-costs">—</strong>
+          </div>
+        </section>
+
+        <button id="reset" class="button button-secondary" type="button" disabled>
+          Reset calculator
+        </button>
+
+        <p id="disclaimer" class="muted small">Illustrative calculations before taxes.</p>
+      </section>
+    </main>
+  </body>
+</html>

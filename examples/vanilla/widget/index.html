@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WebForge Vanilla Widget</title>
+    <link rel="stylesheet" href="/shared/styles.css" />
+    <script type="module" src="/vanilla/app.js"></script>
+  </head>
+  <body>
+    <main class="widget-root" id="widget-root">
+      <section class="card stack">
+        <div class="row between">
+          <span class="eyebrow" id="eyebrow"> Embedded application </span>
+          <span class="status" id="status" data-state="mounting"> Waiting </span>
+        </div>
+
+        <h2 id="message">WebForge Widget</h2>
+
+        <div>
+          <p class="muted small" id="counter-label">Interactive counter</p>
+          <div class="metric" id="counter" aria-live="polite">0</div>
+        </div>
+
+        <div class="row">
+          <button class="button" id="increment" disabled>Increment</button>
+
+          <button class="button button-secondary" id="reset" disabled>Reset</button>
+        </div>
+
+        <button
+          class="button button-secondary"
+          id="toggle-details"
+          aria-expanded="false"
+          aria-controls="details"
+          disabled
+        >
+          Show details
+        </button>
+
+        <section class="stack" id="details" hidden>
+          <h3 id="details-title">Widget configuration</h3>
+          <pre class="code" id="config"></pre>
+          <p class="small muted" id="details-description">
+            This section demonstrates automatic iframe resizing.
+          </p>
+        </section>
+      </section>
+    </main>
+  </body>
+</html>

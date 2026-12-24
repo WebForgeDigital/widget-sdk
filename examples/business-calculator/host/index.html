@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Business Calculator integration with WebForge Widget SDK." />
+    <title>Business Calculator | WebForge Widget SDK</title>
+    <link rel="stylesheet" href="/shared/styles.css" />
+    <script type="module" src="/business-calculator/app.js"></script>
+  </head>
+
+  <body>
+    <header class="header">
+      <div class="container row between">
+        <div class="brand">WebForge Digital</div>
+
+        <nav class="navigation" aria-label="Examples">
+          <a href="/vanilla/">Vanilla JS</a>
+          <a href="/business-calculator/" aria-current="page">Calculator</a>
+          <a href="/multi-widget/">Multi-Widget</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container main stack">
+      <section class="hero">
+        <p class="eyebrow">WebForge Widget SDK</p>
+        <h1>Business Calculator Integration</h1>
+        <p class="muted">
+          Embed a localized business calculator using a secure cross-origin iframe.
+        </p>
+      </section>
+
+      <div class="grid grid-2">
+        <section class="card stack">
+          <h2>Host Configuration</h2>
+
+          <label class="field">
+            <span>Theme</span>
+            <select id="theme" class="select">
+              <option value="dark" selected>Dark</option>
+              <option value="light">Light</option>
+              <option value="auto">System</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Language</span>
+            <select id="locale" class="select">
+              <option value="en">English</option>
+              <option value="hy-AM">Հայերեն</option>
+              <option value="ru">Русский</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Currency</span>
+            <select id="currency" class="select">
+              <option value="AMD">AMD</option>
+              <option value="USD">USD</option>
+              <option value="EUR">EUR</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Monthly revenue</span>
+            <input
+              id="revenue"
+              class="input"
+              type="text"
+              inputmode="decimal"
+              maxlength="14"
+              value="1500000"
+            />
+          </label>
+
+          <label class="field">
+            <span>Fixed costs</span>
+            <input
+              id="fixed-costs"
+              class="input"
+              type="text"
+              inputmode="decimal"
+              maxlength="14"
+              value="350000"
+            />
+          </label>
+
+          <label class="field">
+            <span>Variable costs</span>
+            <input
+              id="variable-costs"
+              class="input"
+              type="text"
+              inputmode="decimal"
+              maxlength="14"
+              value="600000"
+            />
+          </label>
+
+          <label class="row">
+            <input id="show-breakdown" type="checkbox" checked />
+            Show cost breakdown
+          </label>
+
+          <p class="muted small">
+            Currency changes affect formatting only. Enter decimals using a period.
+          </p>
+
+          <p id="validation-error" role="alert" class="status" data-state="error" hidden></p>
+
+          <div class="row">
+            <button id="mount" class="button" type="button">Mount calculator</button>
+
+            <button id="update" class="button button-secondary" type="button" disabled>
+              Update configuration
+            </button>
+
+            <button id="destroy" class="button button-danger" type="button" disabled>
+              Destroy widget
+            </button>
+          </div>
+        </section>
+
+        <section class="card stack">
+          <div class="row between">
+            <h2>Live Widget</h2>
+
+            <span id="status" class="status" data-state="idle" role="status">Idle</span>
+          </div>
+
+          <div id="widget-container" class="widget-container"></div>
+
+          <div class="row between">
+            <span class="muted small">Iframe height</span>
+            <span id="height">--</span>
+          </div>
+
+          <p class="muted small">Widget origin: http://127.0.0.1:4301</p>
+        </section>
+      </div>
+
+      <div class="grid grid-2">
+        <section class="card stack">
+          <h2>Sent Configuration</h2>
+          <pre id="configuration" class="code">{}</pre>
+        </section>
+
+        <section class="card stack">
+          <h2>Latest Calculator Result</h2>
+          <pre id="result" class="code">No result received</pre>
+        </section>
+      </div>
+
+      <section class="card stack">
+        <div class="row between">
+          <h2>Event Log</h2>
+          <button id="clear-log" class="button button-secondary" type="button">Clear log</button>
+        </div>
+
+        <pre id="event-log" class="code event-log" role="log"></pre>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container row between">
+        <span>WebForge Widget SDK</span>
+
+        <a href="https://github.com/WebForgeDigital/widget-sdk"> GitHub </a>
+      </div>
+    </footer>
+  </body>
+</html>

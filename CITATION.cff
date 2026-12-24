@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: 'If you use this software, please cite it using the following metadata.'
+title: 'WebForge Widget SDK'
+type: software
+authors:
+  - given-names: Kirill
+    family-names: Bereznev
+    affiliation: WebForge Digital
+version: 0.1.0
+license: MIT
+repository-code: 'https://github.com/WebForgeDigital/widget-sdk'
+url: 'https://webforge.am'
+abstract: 'Framework-agnostic TypeScript SDK for embedding and managing self-hosted cross-origin iframe widgets.'
+keywords:
+  - TypeScript
+  - JavaScript
+  - widgets
+  - iframe
+  - self-hosted
+  - cross-origin communication
+  - WebForge Digital

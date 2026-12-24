@@ -1,0 +1,182 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Code quality and unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run format:check
+
+      - run: npm run typecheck
+
+      - run: npm run test
+
+  browser:
+    name: Browser - ${{ matrix.project }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: chromium
+            engine: chromium
+          - project: firefox
+            engine: firefox
+          - project: webkit
+            engine: webkit
+          - project: mobile-chrome
+            engine: chromium
+          - project: mobile-safari
+            engine: webkit
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run build
+
+      - name: Install browser
+        run: npx playwright install --with-deps ${{ matrix.engine }}
+
+      - name: Core browser tests
+        run: npm run test:browser -- --project=${{ matrix.project }}
+
+      - name: Demonstration tests
+        run: npm run test:examples -- --project=${{ matrix.project }}
+
+      - name: Upload failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: diagnostics-${{ matrix.project }}
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  package:
+    name: Package distribution
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run build
+
+      - name: Validate package contents
+        run: npm pack --dry-run
+
+      - name: Create package
+        run: npm pack
+
+      - name: Validate external consumer
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          PACKAGE="$(find "$PWD" -maxdepth 1 -name '*.tgz' -print -quit)"
+
+          test -n "$PACKAGE"
+
+          CONSUMER="$(mktemp -d)"
+
+          cd "$CONSUMER"
+
+          npm init -y
+          npm install "$PACKAGE"
+
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import * as sdk from '@webforge-digital/widget-sdk';
+
+          for (const name of [
+            'createWidget',
+            'createWidgetBridge',
+            'WidgetBridge',
+            'WidgetError',
+          ]) {
+            assert.equal(typeof sdk[name], 'function');
+          }
+
+          assert.equal(typeof sdk.VERSION, 'string');
+
+          console.log('PASS: ESM consumer');
+          JS
+
+          node <<'JS'
+          const assert = require('node:assert/strict');
+          const sdk = require('@webforge-digital/widget-sdk');
+
+          for (const name of [
+            'createWidget',
+            'createWidgetBridge',
+            'WidgetBridge',
+            'WidgetError',
+          ]) {
+            assert.equal(typeof sdk[name], 'function');
+          }
+
+          assert.equal(typeof sdk.VERSION, 'string');
+
+          console.log('PASS: CommonJS consumer');
+          JS
+
+  documentation:
+    name: Documentation integrity
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Regenerate machine-readable documentation
+        run: python3 scripts/generate-llms.py
+
+      - name: Verify generated documentation
+        run: git diff --exit-code -- llms.txt llms-full.txt
