@@ -1,0 +1,161 @@
+name: Publish to npm
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Validate release
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    permissions:
+      contents: read
+      actions: read
+
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+
+      - name: Verify release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          VERSION="$(node -p "require('./package.json').version")"
+          TAG="v$VERSION"
+
+          test "$(git rev-parse "$TAG^{commit}")" = "$GITHUB_SHA"
+
+          gh release view "$TAG" \
+            --json isDraft,isPrerelease \
+            --jq '(.isDraft == false and .isPrerelease == false)' \
+            | grep -qx true
+
+          for WORKFLOW in ci.yml codeql.yml; do
+            RESULT="$(gh run list \
+              --workflow "$WORKFLOW" \
+              --branch main \
+              --commit "$GITHUB_SHA" \
+              --event push \
+              --limit 1 \
+              --json conclusion \
+              --jq '.[0].conclusion // empty')"
+
+            test "$RESULT" = "success"
+          done
+
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+  publish:
+    name: Publish package
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    environment: npm-publish
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Verify npm CLI
+        run: npm --version
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify source
+        run: |
+          npm run format:check
+          npm run typecheck
+          npm run test
+
+      - name: Build distribution
+        run: npm run build
+
+      - name: Verify package contents
+        run: npm pack --dry-run
+
+      - name: Publish through OIDC
+        env:
+          RELEASE_VERSION: ${{ needs.validate.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          PACKAGE="@webforge-digital/widget-sdk"
+          ERROR_FILE="$(mktemp)"
+
+          trap 'rm -f "$ERROR_FILE"' EXIT
+
+          test "$(node -p "require('./package.json').version")" = "$RELEASE_VERSION"
+
+          if npm view "$PACKAGE@$RELEASE_VERSION" version \
+            --prefer-online 2>"$ERROR_FILE"; then
+            echo "Version already published. Skipping."
+            exit 0
+          fi
+
+          if ! grep -q 'E404' "$ERROR_FILE"; then
+            cat "$ERROR_FILE"
+            exit 1
+          fi
+
+          npm publish --access public --tag latest --provenance
+
+      - name: Verify public registry
+        env:
+          RELEASE_VERSION: ${{ needs.validate.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          PACKAGE="@webforge-digital/widget-sdk"
+
+          for attempt in $(seq 1 20); do
+            VERSION="$(npm view "$PACKAGE@$RELEASE_VERSION" \
+              version --prefer-online 2>/dev/null || true)"
+
+            if [ "$VERSION" = "$RELEASE_VERSION" ]; then
+              npm view "$PACKAGE@$RELEASE_VERSION" \
+                name version dist.integrity
+
+              exit 0
+            fi
+
+            sleep 15
+          done
+
+          echo "Public registry verification timed out."
+          exit 1
