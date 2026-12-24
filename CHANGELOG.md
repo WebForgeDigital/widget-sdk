@@ -5,9 +5,9 @@ Notable changes to WebForge Widget SDK are documented here.
 The project uses semantic version numbers. During the 0.x series,
 public API changes may occur between minor releases.
 
-## Unreleased
+## 0.1.0
 
-### Initial release candidate — 0.1.0
+### Initial public release
 
 #### Added
 
@@ -48,7 +48,7 @@ public API changes may occur between minor releases.
 
 #### Known limitations
 
-- Firefox validation is pending successful CI execution.
+- Desktop Firefox passed Linux CI; local Firefox launch limitations were observed during development.
 - Mobile browser profiles use emulation.
 - An intermittent WebKit integration failure was observed during
   development. Subsequent runs passed, but the root cause remains
@@ -60,7 +60,7 @@ public API changes may occur between minor releases.
 
 ## Release history
 
-The initial public release date will be recorded after publication.
+Publication dates and release artifacts are available in [GitHub Releases](https://github.com/WebForgeDigital/widget-sdk/releases).
 
 ## Project
 
