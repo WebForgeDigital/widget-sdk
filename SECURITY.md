@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-WebForge Widget SDK is currently preparing its initial v0.1.0 release.
+WebForge Widget SDK supports the latest published release in the 0.x series.
 
 Security maintenance is focused on the latest released version.
 No long-term support schedule has been established.
@@ -10,7 +10,7 @@ No long-term support schedule has been established.
 ## Reporting a vulnerability
 
 Please report suspected security vulnerabilities privately through
-GitHub Private Vulnerability Reporting when enabled:
+GitHub Private Vulnerability Reporting:
 
 https://github.com/WebForgeDigital/widget-sdk/security
 

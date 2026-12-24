@@ -95,7 +95,7 @@ DOM operations must execute in the browser.
 
 ## Is it production-ready?
 
-Version 0.1.0 is an initial release candidate.
+Version 0.1.0 is the initial public release version.
 
 Evaluate the documented limitations and test the SDK in your own
 deployment environment.

@@ -5,13 +5,13 @@
 The development regression suite has passed using the following
 Playwright browser profiles:
 
-| Profile                 | Status                        |
-| ----------------------- | ----------------------------- |
-| Desktop Chromium        | Passed locally                |
-| Desktop WebKit          | Passed locally                |
-| Mobile Chrome emulation | Passed locally                |
-| Mobile Safari emulation | Passed locally                |
-| Desktop Firefox         | Pending successful validation |
+| Profile                 | Status             |
+| ----------------------- | ------------------ |
+| Desktop Chromium        | Passed locally     |
+| Desktop WebKit          | Passed locally     |
+| Mobile Chrome emulation | Passed locally     |
+| Mobile Safari emulation | Passed locally     |
+| Desktop Firefox         | Passed in Linux CI |
 
 ## Test baseline
 
@@ -29,7 +29,7 @@ version or operating system.
 Local Firefox launch failed in the development environment before
 the application tests could execute.
 
-Firefox compatibility remains pending successful CI validation.
+Desktop Firefox subsequently passed the Linux CI regression suite, including core integration and demonstration tests.
 
 ## WebKit
 

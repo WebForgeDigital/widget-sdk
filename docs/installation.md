@@ -4,7 +4,7 @@
 
 Package identifier: `@webforge-digital/widget-sdk`.
 
-After public npm publication:
+Install the package from npm:
 
 ```sh
 npm install @webforge-digital/widget-sdk

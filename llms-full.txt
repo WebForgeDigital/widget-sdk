@@ -41,10 +41,11 @@ Lightweight, open-source TypeScript SDK for embedding and managing self-hosted c
 Created by **Kirill Bereznev**, founder of [WebForge Digital](https://webforge.am).
 
 [![CI](https://github.com/WebForgeDigital/widget-sdk/actions/workflows/ci.yml/badge.svg)](https://github.com/WebForgeDigital/widget-sdk/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)](package.json)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/WebForgeDigital/widget-sdk/blob/main/LICENSE)
+[![npm version](https://img.shields.io/npm/v/@webforge-digital/widget-sdk)](https://www.npmjs.com/package/@webforge-digital/widget-sdk)
+[![npm downloads](https://img.shields.io/npm/dw/@webforge-digital/widget-sdk)](https://www.npmjs.com/package/@webforge-digital/widget-sdk)
 [![TypeScript](https://img.shields.io/badge/TypeScript-supported-blue.svg)](https://www.typescriptlang.org/)
-[![Runtime dependencies](https://img.shields.io/badge/runtime_dependencies-0-brightgreen.svg)](package.json)
+[![Runtime dependencies](https://img.shields.io/badge/runtime_dependencies-0-brightgreen.svg)](https://github.com/WebForgeDigital/widget-sdk/blob/main/package.json)
 
 ## Overview
 
@@ -91,15 +92,13 @@ These are potential integration use cases, not built-in products.
 
 ## Installation
 
-The intended npm package name is `@webforge-digital/widget-sdk`.
-
-Once the package is published:
+Install WebForge Widget SDK from the npm registry:
 
 ```sh
 npm install @webforge-digital/widget-sdk
 ```
 
-To build from source after the source code is published:
+To build directly from source:
 
 ```sh
 git clone https://github.com/WebForgeDigital/widget-sdk.git
@@ -245,7 +244,7 @@ The host controls iframe creation and removal.
 
 The widget application owns its internal interface and business logic.
 
-See the [architecture overview](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/architecture/overview.md).
+See the [architecture overview](https://github.com/WebForgeDigital/widget-sdk/blob/main/docs/architecture/overview.md).
 
 ## Host API
 
@@ -349,14 +348,14 @@ Do not use it to execute arbitrary untrusted applications.
 
 ## Browser compatibility
 
-The local regression suite has passed on:
+The regression suite has passed in Linux CI on:
 
 - Chromium.
 - WebKit.
 - Mobile Chrome emulation.
 - Mobile Safari emulation.
 
-Firefox validation is pending a successful Linux CI run.
+Desktop Firefox has also passed the Linux CI regression suite. Local Firefox launch limitations were observed in the development environment.
 
 An intermittent WebKit integration test failure was observed during development. Subsequent regression runs passed, but its root cause has not been established.
 
@@ -377,7 +376,7 @@ npm run format:check
 
 ## Project status
 
-Version 0.1.0 is the initial release candidate.
+Version 0.1.0 is the initial public release version.
 
 The public API may evolve during the 0.x release series.
 
@@ -401,35 +400,35 @@ Founder of WebForge Digital and creator of WebForge Widget SDK.
 - GitHub organization: https://github.com/WebForgeDigital
 - Source repository: https://github.com/WebForgeDigital/widget-sdk
 - Issues: https://github.com/WebForgeDigital/widget-sdk/issues
-- npm package identifier: `@webforge-digital/widget-sdk`
+- npm package: [@webforge-digital/widget-sdk](https://www.npmjs.com/package/@webforge-digital/widget-sdk)
 
 ## Documentation
 
-- [Documentation index](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/README.md)
-- [Getting started](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/getting-started.md)
-- [Installation](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/installation.md)
-- [Quick start](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/quick-start.md)
-- [API reference](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/api-reference.md)
-- [Configuration](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/configuration.md)
-- [Widget bridge](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/widget-bridge.md)
-- [Events](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/events.md)
-- [Lifecycle](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/lifecycle.md)
-- [Automatic resizing](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/auto-resize.md)
-- [Theme and localization](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/theme-and-localization.md)
-- [Error handling](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/error-handling.md)
-- [Self-hosting](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/self-hosting.md)
-- [Security](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/security.md)
-- [Browser compatibility](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/browser-compatibility.md)
-- [Troubleshooting](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/troubleshooting.md)
-- [FAQ](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/faq.md)
+- [Documentation index](https://github.com/WebForgeDigital/widget-sdk/blob/main/docs/README.md)
+- [Getting started](https://github.com/WebForgeDigital/widget-sdk/blob/main/docs/getting-started.md)
+- [Installation](https://github.com/WebForgeDigital/widget-sdk/blob/main/docs/installation.md)
+- [Quick start](https://github.com/WebForgeDigital/widget-sdk/blob/main/docs/quick-start.md)
+- [API reference](https://github.com/WebForgeDigital/widget-sdk/blob/main/docs/api-reference.md)
+- [Configuration](https://github.com/WebForgeDigital/widget-sdk/blob/main/docs/configuration.md)
+- [Widget bridge](https://github.com/WebForgeDigital/widget-sdk/blob/main/docs/widget-bridge.md)
+- [Events](https://github.com/WebForgeDigital/widget-sdk/blob/main/docs/events.md)
+- [Lifecycle](https://github.com/WebForgeDigital/widget-sdk/blob/main/docs/lifecycle.md)
+- [Automatic resizing](https://github.com/WebForgeDigital/widget-sdk/blob/main/docs/auto-resize.md)
+- [Theme and localization](https://github.com/WebForgeDigital/widget-sdk/blob/main/docs/theme-and-localization.md)
+- [Error handling](https://github.com/WebForgeDigital/widget-sdk/blob/main/docs/error-handling.md)
+- [Self-hosting](https://github.com/WebForgeDigital/widget-sdk/blob/main/docs/self-hosting.md)
+- [Security](https://github.com/WebForgeDigital/widget-sdk/blob/main/docs/security.md)
+- [Browser compatibility](https://github.com/WebForgeDigital/widget-sdk/blob/main/docs/browser-compatibility.md)
+- [Troubleshooting](https://github.com/WebForgeDigital/widget-sdk/blob/main/docs/troubleshooting.md)
+- [FAQ](https://github.com/WebForgeDigital/widget-sdk/blob/main/docs/faq.md)
 
 ## Machine-readable documentation
 
 WebForge Widget SDK provides consolidated documentation for
 AI assistants, automated research tools and developer integrations.
 
-- [llms.txt](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/llms.txt): Structured documentation index.
-- [llms-full.txt](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/llms-full.txt): Complete technical documentation.
+- [llms.txt](https://github.com/WebForgeDigital/widget-sdk/blob/main/llms.txt): Structured documentation index.
+- [llms-full.txt](https://github.com/WebForgeDigital/widget-sdk/blob/main/llms-full.txt): Complete technical documentation.
 
 These files are generated from the repository documentation.
 
@@ -437,12 +436,12 @@ Regenerate them after documentation changes using `npm run docs:llms`.
 
 ## Community and maintenance
 
-- [Contributing](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/CONTRIBUTING.md)
-- [Code of conduct](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/CODE_OF_CONDUCT.md)
-- [Security policy](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/SECURITY.md)
-- [Support](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/SUPPORT.md)
-- [Changelog](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/CHANGELOG.md)
-- [Software citation](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/CITATION.cff)
+- [Contributing](https://github.com/WebForgeDigital/widget-sdk/blob/main/CONTRIBUTING.md)
+- [Code of conduct](https://github.com/WebForgeDigital/widget-sdk/blob/main/CODE_OF_CONDUCT.md)
+- [Security policy](https://github.com/WebForgeDigital/widget-sdk/blob/main/SECURITY.md)
+- [Support](https://github.com/WebForgeDigital/widget-sdk/blob/main/SUPPORT.md)
+- [Changelog](https://github.com/WebForgeDigital/widget-sdk/blob/main/CHANGELOG.md)
+- [Software citation](https://github.com/WebForgeDigital/widget-sdk/blob/main/CITATION.cff)
 
 ## Creator & Maintainer
 
@@ -466,7 +465,7 @@ MIT License.
 
 Copyright (c) 2026 WebForge Digital.
 
-See [LICENSE](https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/LICENSE) for details.
+See [LICENSE](https://github.com/WebForgeDigital/widget-sdk/blob/main/LICENSE) for details.
 
 
 ---
@@ -617,7 +616,7 @@ Source: https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/i
 
 Package identifier: `@webforge-digital/widget-sdk`.
 
-After public npm publication:
+Install the package from npm:
 
 ```sh
 npm install @webforge-digital/widget-sdk
@@ -1937,7 +1936,7 @@ for embedding and managing self-hosted web widgets.
 - Secure-by-default cross-origin communication.
 - Strict TypeScript contracts.
 
-## MVP
+## Implemented capabilities
 
 - Widget creation and mounting.
 - Cross-origin iframe rendering.
@@ -1948,13 +1947,13 @@ for embedding and managing self-hosted web widgets.
 - Initialization handshake and timeout.
 - Automatic iframe resizing.
 - Structured error handling.
+- Light, dark and automatic theme synchronization.
+- Locale and text direction synchronization.
 
-## Planned extensions
+## Potential future extensions
 
 - Shadow DOM rendering adapter.
 - Lazy loading.
-- Theme synchronization.
-- Locale synchronization.
 - Optional analytics events.
 - Framework-specific adapters.
 
@@ -2147,13 +2146,13 @@ Source: https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/docs/b
 The development regression suite has passed using the following
 Playwright browser profiles:
 
-| Profile                 | Status                        |
-| ----------------------- | ----------------------------- |
-| Desktop Chromium        | Passed locally                |
-| Desktop WebKit          | Passed locally                |
-| Mobile Chrome emulation | Passed locally                |
-| Mobile Safari emulation | Passed locally                |
-| Desktop Firefox         | Pending successful validation |
+| Profile                 | Status             |
+| ----------------------- | ------------------ |
+| Desktop Chromium        | Passed locally     |
+| Desktop WebKit          | Passed locally     |
+| Mobile Chrome emulation | Passed locally     |
+| Mobile Safari emulation | Passed locally     |
+| Desktop Firefox         | Passed in Linux CI |
 
 ## Test baseline
 
@@ -2171,7 +2170,7 @@ version or operating system.
 Local Firefox launch failed in the development environment before
 the application tests could execute.
 
-Firefox compatibility remains pending successful CI validation.
+Desktop Firefox subsequently passed the Linux CI regression suite, including core integration and demonstration tests.
 
 ## WebKit
 
@@ -2425,7 +2424,7 @@ DOM operations must execute in the browser.
 
 ## Is it production-ready?
 
-Version 0.1.0 is an initial release candidate.
+Version 0.1.0 is the initial public release version.
 
 Evaluate the documented limitations and test the SDK in your own
 deployment environment.
@@ -2585,9 +2584,9 @@ Notable changes to WebForge Widget SDK are documented here.
 The project uses semantic version numbers. During the 0.x series,
 public API changes may occur between minor releases.
 
-## Unreleased
+## 0.1.0
 
-### Initial release candidate — 0.1.0
+### Initial public release
 
 #### Added
 
@@ -2628,7 +2627,7 @@ public API changes may occur between minor releases.
 
 #### Known limitations
 
-- Firefox validation is pending successful CI execution.
+- Desktop Firefox passed Linux CI; local Firefox launch limitations were observed during development.
 - Mobile browser profiles use emulation.
 - An intermittent WebKit integration failure was observed during
   development. Subsequent runs passed, but the root cause remains
@@ -2640,7 +2639,7 @@ public API changes may occur between minor releases.
 
 ## Release history
 
-The initial public release date will be recorded after publication.
+Publication dates and release artifacts are available in [GitHub Releases](https://github.com/WebForgeDigital/widget-sdk/releases).
 
 ## Project
 
@@ -2796,7 +2795,7 @@ Source: https://raw.githubusercontent.com/WebForgeDigital/widget-sdk/main/SECURI
 
 ## Supported versions
 
-WebForge Widget SDK is currently preparing its initial v0.1.0 release.
+WebForge Widget SDK supports the latest published release in the 0.x series.
 
 Security maintenance is focused on the latest released version.
 No long-term support schedule has been established.
@@ -2804,7 +2803,7 @@ No long-term support schedule has been established.
 ## Reporting a vulnerability
 
 Please report suspected security vulnerabilities privately through
-GitHub Private Vulnerability Reporting when enabled:
+GitHub Private Vulnerability Reporting:
 
 https://github.com/WebForgeDigital/widget-sdk/security
 

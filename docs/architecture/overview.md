@@ -18,7 +18,7 @@ for embedding and managing self-hosted web widgets.
 - Secure-by-default cross-origin communication.
 - Strict TypeScript contracts.
 
-## MVP
+## Implemented capabilities
 
 - Widget creation and mounting.
 - Cross-origin iframe rendering.
@@ -29,13 +29,13 @@ for embedding and managing self-hosted web widgets.
 - Initialization handshake and timeout.
 - Automatic iframe resizing.
 - Structured error handling.
+- Light, dark and automatic theme synchronization.
+- Locale and text direction synchronization.
 
-## Planned extensions
+## Potential future extensions
 
 - Shadow DOM rendering adapter.
 - Lazy loading.
-- Theme synchronization.
-- Locale synchronization.
 - Optional analytics events.
 - Framework-specific adapters.
 
